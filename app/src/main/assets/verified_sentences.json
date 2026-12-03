@@ -1368,14 +1368,6 @@
     "source": "kblr_spoken_pairs"
   },
   {
-    "id": "ver_0171",
-    "english": "yes",
-    "karbi": "mm kalanglo",
-    "assamese": "",
-    "intent": "statement",
-    "source": "kblr_spoken_pairs"
-  },
-  {
     "id": "ver_0172",
     "english": "so in runing ones family ,what are the responsibility of a women ?",
     "karbi": "si la hemtun isi kaboche along kachari along so'arlosomar atum arlosomar atum arpu ko'an do",
@@ -1795,14 +1787,6 @@
     "id": "ver_0224",
     "english": "do you agree?",
     "karbi": "la abang nanglita pu'ikke di",
-    "assamese": "",
-    "intent": "statement",
-    "source": "kblr_spoken_pairs"
-  },
-  {
-    "id": "ver_0225",
-    "english": "yes",
-    "karbi": "kalang",
     "assamese": "",
     "intent": "statement",
     "source": "kblr_spoken_pairs"
@@ -2635,14 +2619,6 @@
     "id": "ver_0329",
     "english": "so you want to say that there have been opportunities for women, but the women haven't taken their opportunities",
     "karbi": "ta asoi abangke piponlo pusi nanglipu ingtunglo he di",
-    "assamese": "",
-    "intent": "statement",
-    "source": "kblr_spoken_pairs"
-  },
-  {
-    "id": "ver_0330",
-    "english": "yes",
-    "karbi": "piponlo pusi m lalo",
     "assamese": "",
     "intent": "statement",
     "source": "kblr_spoken_pairs"
@@ -4018,7 +3994,7 @@
   {
     "id": "ver_0502",
     "english": "I am helping / We should help.",
-    "karbi": "Kiduk aphan rap nangji. (One should help the needy)",
+    "karbi": "Kiduk aphan rap nangji.",
     "assamese": "",
     "intent": "Helping",
     "source": "frames"
@@ -4171,14 +4147,6 @@
     "id": "ver_0521",
     "english": "all the poor people",
     "karbi": "Kiduk amonit do'an",
-    "assamese": "",
-    "intent": "Karbi Lamtasam",
-    "source": "verified_source_new"
-  },
-  {
-    "id": "ver_0522",
-    "english": "three",
-    "karbi": "The syllable -thom of kethom",
     "assamese": "",
     "intent": "Karbi Lamtasam",
     "source": "verified_source_new"
@@ -4547,14 +4515,6 @@
     "id": "ver_0568",
     "english": "Whether he would come here or not?",
     "karbi": "Alang ladak vangjine vangvene?",
-    "assamese": "",
-    "intent": "Karbi Lamtasam",
-    "source": "verified_source_new"
-  },
-  {
-    "id": "ver_0569",
-    "english": "whatever the matter",
-    "karbi": "The above statements kopi ason ma",
     "assamese": "",
     "intent": "Karbi Lamtasam",
     "source": "verified_source_new"
@@ -6723,14 +6683,6 @@
     "id": "ver_0840",
     "english": "I am here",
     "karbi": "Ne daksi do",
-    "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
-    "source": "verified_source_new"
-  },
-  {
-    "id": "ver_0841",
-    "english": "and",
-    "karbi": "The conjunctive particles lapen",
     "assamese": "",
     "intent": "Karbi Lamtasam grammar",
     "source": "verified_source_new"

@@ -22,7 +22,7 @@ class KarbiRepository(private val context: Context) {
             if (k.isNotEmpty() && !map.containsKey(k)) map[k] = entry
             val noParen = normalize(entry.english.replace(Regex("\\([^)]*\\)"), ""))
             if (noParen.isNotEmpty() && !map.containsKey(noParen)) map[noParen] = entry
-            for (part in entry.english.split("/")) {
+            for (part in entry.english.split("/", ",", ";")) {
                 val pk = normalize(part.replace(Regex("\\([^)]*\\)"), ""))
                 if (pk.isNotEmpty() && !map.containsKey(pk)) map[pk] = entry
             }

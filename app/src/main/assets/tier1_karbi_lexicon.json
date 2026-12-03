@@ -20304,5 +20304,265 @@
       "nature"
     ],
     "tier": 1
+  },
+  {
+    "id": "lex_1563",
+    "english": "pig meat",
+    "karbi": "phak'ok",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "food"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1564",
+    "english": "chicken meat",
+    "karbi": "vo'ok",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "food"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1565",
+    "english": "cow meat",
+    "karbi": "chainong a'ok",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "food"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1566",
+    "english": "Part of speech (word class)",
+    "karbi": "Lamphlak / alamphlak",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1567",
+    "english": "Noun",
+    "karbi": "Men",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1568",
+    "english": "Proper noun",
+    "karbi": "Men Amen",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1569",
+    "english": "Common noun",
+    "karbi": "Men Purap",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1570",
+    "english": "Collective noun",
+    "karbi": "Men Pangrum",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1571",
+    "english": "Material noun",
+    "karbi": "Men Hormu",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1572",
+    "english": "Noun of quality/state (abstract)",
+    "karbi": "Men Aklar",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1573",
+    "english": "Pronoun",
+    "karbi": "Menlar",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1574",
+    "english": "Adjective",
+    "karbi": "Menklar",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1575",
+    "english": "Verb",
+    "karbi": "Sai",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1576",
+    "english": "Adverb",
+    "karbi": "Saiklar",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1577",
+    "english": "Tense",
+    "karbi": "Hut",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1578",
+    "english": "Present tense",
+    "karbi": "Non Hut",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1579",
+    "english": "Past tense",
+    "karbi": "Chu Hut",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1580",
+    "english": "Future tense",
+    "karbi": "Mo Hut",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1581",
+    "english": "Written language",
+    "karbi": "Ketok alam",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1582",
+    "english": "Spoken language",
+    "karbi": "Kaningje alam",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "kldb_school_grammar"
+    ],
+    "tier": 1
   }
 ]

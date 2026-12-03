@@ -90,18 +90,29 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
 
         for (i in 0 until mapped.size - 1) {
             if (rawTokens[i] in setOf("by", "with") && instrument == null) {
-                instrument = mapped.drop(i + 1).firstOrNull { it !in setOf("a","an","the") }
+                val rest = mapped.drop(i + 1).filter { it !in setOf("a","an","the") }
+                if (rest.isNotEmpty()) {
+                    val bi = if (rest.size > 1) "${rest[0]} ${rest[1]}" else null
+                    instrument = if (bi != null && repo.hasEnglishKey(bi)) bi else rest[0]
+                }
             }
             if (rawTokens[i] == "from" && fromLoc == null) {
-                fromLoc = mapped.drop(i + 1).firstOrNull { it !in setOf("a","an","the") }
+                val rest = mapped.drop(i + 1).filter { it !in setOf("a","an","the") }
+                if (rest.isNotEmpty()) {
+                    val bi = if (rest.size > 1) "${rest[0]} ${rest[1]}" else null
+                    fromLoc = if (bi != null && repo.hasEnglishKey(bi)) bi else rest[0]
+                }
             }
             if (rawTokens[i] == "for" && forBen == null) {
                 val rest = mapped.drop(i + 1).filter { it !in setOf("a","an","the") }
                 if (rest.isNotEmpty()) {
                     if (rest[0] in possessives && rest.size > 1) {
-                        forBenPoss = rest[0]; forBen = rest[1]
+                        forBenPoss = rest[0]
+                        val bi = if (rest.size > 2) "${rest[1]} ${rest[2]}" else null
+                        forBen = if (bi != null && repo.hasEnglishKey(bi)) bi else rest[1]
                     } else {
-                        forBen = rest[0]
+                        val bi = if (rest.size > 1) "${rest[0]} ${rest[1]}" else null
+                        forBen = if (bi != null && repo.hasEnglishKey(bi)) bi else rest[0]
                     }
                 }
             }
@@ -132,10 +143,21 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
             else -> mapped.size
         }
         if (subjPronoun == null) {
-            for (i in 0 until bnd) {
+            var i = 0
+            while (i < bnd) {
                 val t = mapped[i]
-                if (t in possessives && subjPossessive == null) subjPossessive = t
-                else if (t !in stopWords && t != whWord && t != timeAdverb && subjNoun == null) subjNoun = t
+                if (t in possessives && subjPossessive == null) {
+                    subjPossessive = t
+                } else if (t !in stopWords && t != whWord && t != timeAdverb && subjNoun == null) {
+                    val bi = if (i + 1 < bnd) "$t ${mapped[i + 1]}" else null
+                    if (bi != null && repo.hasEnglishKey(bi)) {
+                        subjNoun = bi
+                        i++
+                    } else {
+                        subjNoun = t
+                    }
+                }
+                i++
             }
         }
 
@@ -146,8 +168,9 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
         var objNoun: String? = null
 
         val startObj = if (verbIdx >= 0) verbIdx + 1 else 0
-        for (i in startObj until mapped.size) {
-            val t = mapped[i]
+        var oi = startObj
+        while (oi < mapped.size) {
+            val t = mapped[oi]
             val num = t.toIntOrNull() ?: numberWords[t]
             if (num != null && objCount == null) objCount = num
             else if (t in objPronouns && recipient == null && t != instrument) recipient = t
@@ -156,8 +179,16 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
                 t != location && t != fromLoc && t != forBen && t != instrument &&
                 t != mainVerb && t != predicateAdj && t != subjNoun && objNoun == null
             ) {
-                objNoun = t
+                val next = if (oi + 1 < mapped.size) mapped[oi + 1] else null
+                val bi = if (next != null && next !in stopWords && next !in pronouns && next != timeAdverb && next != location) "$t $next" else null
+                if (bi != null && repo.hasEnglishKey(bi)) {
+                    objNoun = bi
+                    oi++
+                } else {
+                    objNoun = t
+                }
             }
+            oi++
         }
 
         val degree = if (Regex("\\b(too much|very much|a lot)\\b", RegexOption.IGNORE_CASE).containsMatchIn(rawText)) "ong" else null
