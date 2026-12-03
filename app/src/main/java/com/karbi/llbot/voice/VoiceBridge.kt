@@ -90,12 +90,15 @@ class VoiceBridge(context: Context) {
             }
 
             val env = OrtEnvironment.getEnvironment()
-            val opts = OrtSession.SessionOptions().apply {
-                setIntraOpNumThreads(2)
+            val opts = OrtSession.SessionOptions()
+            opts.setIntraOpNumThreads(2)
+            try {
+                ortEnv = env
+                ortSession = env.createSession(modelFile.absolutePath, opts)
+                paradeeReady = vocab.isNotEmpty()
+            } finally {
+                opts.close()
             }
-            ortEnv = env
-            ortSession = env.createSession(modelFile.absolutePath, opts)
-            paradeeReady = vocab.isNotEmpty()
         }
     }
 
@@ -113,49 +116,55 @@ class VoiceBridge(context: Context) {
     private fun speakWithParadee(text: String): Boolean {
         val env = ortEnv ?: return false
         val session = ortSession ?: return false
-        return runCatching {
-            val tokenIds = karbiTextToPhonemeIds(text)
-            if (tokenIds.size <= 2) return false
+        val tokenIds = karbiTextToPhonemeIds(text)
+        if (tokenIds.size <= 2) return false
 
-            val idsTensor = OnnxTensor.createTensor(
+        var idsTensor: OnnxTensor? = null
+        var speedTensor: OnnxTensor? = null
+        var voiceTensor: OnnxTensor? = null
+        var result: OrtSession.Result? = null
+        return try {
+            idsTensor = OnnxTensor.createTensor(
                 env,
                 LongBuffer.wrap(tokenIds),
                 longArrayOf(1L, tokenIds.size.toLong())
             )
-            val speedTensor = OnnxTensor.createTensor(
+            speedTensor = OnnxTensor.createTensor(
                 env,
                 FloatBuffer.wrap(floatArrayOf(0.95f)),
                 longArrayOf(1L)
             )
-            val voiceTensor = OnnxTensor.createTensor(
+            voiceTensor = OnnxTensor.createTensor(
                 env,
                 LongBuffer.wrap(longArrayOf(karbiVoiceIndex)),
                 longArrayOf(1L)
             )
-
-            idsTensor.use { idT ->
-                speedTensor.use { spT ->
-                    voiceTensor.use { voT ->
-                        val inputs = mapOf(
-                            "input_ids" to idT,
-                            "speed" to spT,
-                            "voice" to voT
-                        )
-                        session.run(inputs).use { result ->
-                            val raw = result[0].value
-                            val samples: FloatArray = when (raw) {
-                                is FloatArray -> raw
-                                is Array<*> -> (raw.firstOrNull() as? FloatArray) ?: FloatArray(0)
-                                else -> FloatArray(0)
-                            }
-                            if (samples.isEmpty()) return false
-                            playPcm(samples)
-                            true
-                        }
-                    }
-                }
+            val inputs = mapOf(
+                "input_ids" to idsTensor,
+                "speed" to speedTensor,
+                "voice" to voiceTensor
+            )
+            result = session.run(inputs)
+            val raw = result.get(0).value
+            val samples: FloatArray = when (raw) {
+                is FloatArray -> raw
+                is Array<*> -> (raw.firstOrNull() as? FloatArray) ?: FloatArray(0)
+                else -> FloatArray(0)
             }
-        }.getOrDefault(false)
+            if (samples.isEmpty()) {
+                false
+            } else {
+                playPcm(samples)
+                true
+            }
+        } catch (_: Throwable) {
+            false
+        } finally {
+            runCatching { result?.close() }
+            runCatching { idsTensor?.close() }
+            runCatching { speedTensor?.close() }
+            runCatching { voiceTensor?.close() }
+        }
     }
 
     /**
