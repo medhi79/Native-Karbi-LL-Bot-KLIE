@@ -43,9 +43,10 @@ jobs:
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: Native Karbi LL-Bot (KLIE) — Latest APK
+          tag_name: v1.0.${{ github.run_number }}
+          name: Native Karbi LL-Bot (KLIE) v1.0.${{ github.run_number }}
+          make_latest: true
           body: |
-            Automated build of **Native Karbi LL-Bot (KLIE)** for Android.
+            Automated build #${{ github.run_number }} of **Native Karbi LL-Bot (KLIE)** for Android.
             Download **`Native Karbi LL-Bot (KLIE).apk`** below and install directly on your phone.
           files: Native Karbi LL-Bot (KLIE).apk
