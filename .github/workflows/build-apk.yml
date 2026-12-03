@@ -27,6 +27,13 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Download Paradee 8M v1.3 ONNX Voice Model
+        run: |
+          mkdir -p app/src/main/assets/paradee
+          curl -fL "https://huggingface.co/sahilmahendrakar/Paradee-8M-v1.3/resolve/main/onnx/paradee_int8.onnx" -o app/src/main/assets/paradee/paradee_int8.onnx
+          curl -fL "https://huggingface.co/sahilmahendrakar/Paradee-8M-v1.3/resolve/main/config.json" -o app/src/main/assets/paradee/config.json
+          ls -lh app/src/main/assets/paradee/
+
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
 
