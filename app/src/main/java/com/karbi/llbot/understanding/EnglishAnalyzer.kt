@@ -1,0 +1,215 @@
+package com.karbi.llbot.understanding
+
+import com.karbi.llbot.data.KarbiRepository
+import com.karbi.llbot.model.*
+
+/**
+ * Layer 1 — Pure Offline Classical English Parser (Zero LLM, <10ms).
+ * Handles contractions, silent-e lemmatization, imperatives, questions, modals,
+ * prepositional roles (from/for/by/with/at/in/inside), and dative recipients.
+ */
+class EnglishAnalyzer(private val repo: KarbiRepository) {
+
+    private val contractions = mapOf(
+        "didn't" to "did not", "don't" to "do not", "doesn't" to "does not",
+        "won't" to "will not", "can't" to "can not", "cannot" to "can not",
+        "isn't" to "is not", "aren't" to "are not", "i'm" to "i am",
+        "you're" to "you are", "he's" to "he is", "she's" to "she is",
+        "we're" to "we are", "they're" to "they are"
+    )
+
+    private val stopWords = setOf(
+        "did","do","does","not","no","to","at","in","on","inside","from","for","of",
+        "the","a","an","am","is","are","was","were","has","had","will","please",
+        "can","must","should","by","with"
+    )
+
+    private val numberWords = mapOf(
+        "one" to 1, "two" to 2, "three" to 3, "four" to 4, "five" to 5,
+        "six" to 6, "seven" to 7, "eight" to 8, "nine" to 9, "ten" to 10
+    )
+
+    private val possessives = setOf("my","your","his","her","our","their")
+    private val pronouns = setOf("i","you","he","she","we","they")
+    private val objPronouns = setOf("me","him","her","us","them")
+    private val places = setOf("market","school","home","house","office","hospital","village","town","diphu","room")
+
+    fun analyze(rawText: String, detectedLang: InputLanguage): MeaningFrame {
+        val tables = repo.englishTables
+        var normalized = rawText.trim().lowercase()
+        contractions.forEach { (k, v) -> normalized = normalized.replace(k, v) }
+
+        val rawTokens = normalized
+            .replace(Regex("[^a-z0-9\\s']"), " ")
+            .split(Regex("\\s+"))
+            .filter { it.isNotBlank() }
+
+        val mapped = rawTokens.map { tok ->
+            tables.synonyms[tok] ?: tables.irregPast[tok] ?: tables.ingFix[tok] ?: lemmatize(tok)
+        }
+
+        val whWord = mapped.firstOrNull { it in tables.whWords.keys }
+        val isNegImperative = (rawTokens.size >= 2 && rawTokens[0] == "do" && rawTokens[1] == "not") ||
+            rawTokens.firstOrNull() == "never"
+        val isQuestion = !isNegImperative && (
+            rawText.trim().endsWith("?") ||
+                whWord != null ||
+                rawTokens.firstOrNull() in setOf("did","do","does","is","are","was","were","has","have","had","will","can","should")
+            )
+
+        val mood = when {
+            whWord != null -> Mood.WH_QUESTION
+            isNegImperative -> Mood.IMPERATIVE
+            isQuestion -> Mood.YES_NO_QUESTION
+            else -> Mood.STATEMENT
+        }
+
+        val polarity = if ("not" in rawTokens || "no" in rawTokens || "never" in rawTokens) Polarity.NEGATIVE else Polarity.POSITIVE
+        val modal = when {
+            "can" in rawTokens -> ModalType.CAN
+            "must" in rawTokens || "should" in rawTokens -> ModalType.MUST
+            else -> ModalType.NONE
+        }
+        val aspect = when {
+            "did" in rawTokens || "was" in rawTokens || "were" in rawTokens ||
+                rawTokens.any { it in tables.irregPast.keys } -> Aspect.COMPLETED_PAST
+            "will" in rawTokens -> Aspect.FUTURE
+            rawTokens.any { it.endsWith("ing") } -> Aspect.PROGRESSIVE
+            else -> Aspect.SIMPLE
+        }
+
+        val timeAdverb = mapped.firstOrNull { it in tables.timeAdverbs.keys && it != "there" && it != "here" }
+            ?: mapped.firstOrNull { it in tables.timeAdverbs.keys }
+        val isInside = "inside" in rawTokens
+        val hasStaticLocPrep = rawTokens.any { it == "at" || it == "in" }
+
+        var instrument: String? = null
+        var fromLoc: String? = null
+        var forBen: String? = null
+        var forBenPoss: String? = null
+
+        for (i in 0 until mapped.size - 1) {
+            if (rawTokens[i] in setOf("by", "with") && instrument == null) {
+                instrument = mapped.drop(i + 1).firstOrNull { it !in setOf("a","an","the") }
+            }
+            if (rawTokens[i] == "from" && fromLoc == null) {
+                fromLoc = mapped.drop(i + 1).firstOrNull { it !in setOf("a","an","the") }
+            }
+            if (rawTokens[i] == "for" && forBen == null) {
+                val rest = mapped.drop(i + 1).filter { it !in setOf("a","an","the") }
+                if (rest.isNotEmpty()) {
+                    if (rest[0] in possessives && rest.size > 1) {
+                        forBenPoss = rest[0]; forBen = rest[1]
+                    } else {
+                        forBen = rest[0]
+                    }
+                }
+            }
+        }
+
+        val verbIdx = mapped.indexOfFirst { tok ->
+            tok !in stopWords && tok !in pronouns && tok !in possessives &&
+                tok != whWord && tok != timeAdverb && tok !in places && tok != instrument &&
+                repo.findTier1ByEnglish(tok)?.pos == PartOfSpeech.VERB
+        }
+        var mainVerb = if (verbIdx >= 0) mapped[verbIdx] else null
+
+        val adjIdx = if (mainVerb == null || mainVerb == "feel") {
+            mapped.indexOfFirst { tok ->
+                tok !in stopWords && tok !in pronouns && tok !in possessives &&
+                    repo.findTier1ByEnglish(tok)?.pos == PartOfSpeech.ADJ
+            }
+        } else -1
+        val predicateAdj = if (adjIdx >= 0) mapped[adjIdx] else null
+        if (mainVerb == "feel" && predicateAdj != null) mainVerb = null
+
+        val subjPronoun = mapped.firstOrNull { it in pronouns }
+        var subjPossessive: String? = null
+        var subjNoun: String? = null
+        val bnd = when {
+            verbIdx >= 0 -> verbIdx
+            adjIdx >= 0 -> adjIdx
+            else -> mapped.size
+        }
+        if (subjPronoun == null) {
+            for (i in 0 until bnd) {
+                val t = mapped[i]
+                if (t in possessives && subjPossessive == null) subjPossessive = t
+                else if (t !in stopWords && t != whWord && t != timeAdverb && subjNoun == null) subjNoun = t
+            }
+        }
+
+        val location = mapped.firstOrNull { it in places && it != subjNoun }
+        var recipient: String? = null
+        var objPossessive: String? = null
+        var objCount: Int? = null
+        var objNoun: String? = null
+
+        val startObj = if (verbIdx >= 0) verbIdx + 1 else 0
+        for (i in startObj until mapped.size) {
+            val t = mapped[i]
+            val num = t.toIntOrNull() ?: numberWords[t]
+            if (num != null && objCount == null) objCount = num
+            else if (t in objPronouns && recipient == null && t != instrument) recipient = t
+            else if (t in possessives && objPossessive == null && t != forBenPoss) objPossessive = t
+            else if (t !in stopWords && t !in pronouns && t != whWord && t != timeAdverb &&
+                t != location && t != fromLoc && t != forBen && t != instrument &&
+                t != mainVerb && t != predicateAdj && t != subjNoun && objNoun == null
+            ) {
+                objNoun = t
+            }
+        }
+
+        val degree = if (Regex("\\b(too much|very much|a lot)\\b", RegexOption.IGNORE_CASE).containsMatchIn(rawText)) "ong" else null
+
+        return MeaningFrame(
+            rawText = rawText,
+            detectedLanguage = detectedLang,
+            parserLayer = "Layer1-OfflineClassical",
+            mood = mood,
+            polarity = polarity,
+            aspect = aspect,
+            modal = modal,
+            whWord = whWord,
+            timeAdverb = timeAdverb,
+            subjectPronoun = subjPronoun,
+            subjectPossessive = subjPossessive,
+            subjectNoun = subjNoun,
+            objPossessive = objPossessive,
+            objCount = objCount,
+            obj = objNoun,
+            recipient = recipient,
+            location = location,
+            isInsideLocation = isInside,
+            hasStaticLocPrep = hasStaticLocPrep,
+            fromLocation = fromLoc,
+            forBeneficiary = forBen,
+            forBeneficiaryPoss = forBenPoss,
+            instrument = instrument,
+            mainVerb = mainVerb,
+            predicateAdj = predicateAdj,
+            degreeModifier = degree,
+            tokens = mapped
+        )
+    }
+
+    private fun lemmatize(t: String): String {
+        if (repo.hasEnglishKey(t)) return t
+        if (t.endsWith("ing") && t.length > 5) {
+            val s1 = t.dropLast(3)
+            if (repo.hasEnglishKey(s1)) return s1
+            if (repo.hasEnglishKey(s1 + "e")) return s1 + "e"
+            return s1
+        }
+        if (t.endsWith("ed") && t.length > 4) {
+            val s1 = t.dropLast(2)
+            if (repo.hasEnglishKey(s1)) return s1
+            val s2 = t.dropLast(1)
+            if (repo.hasEnglishKey(s2)) return s2
+            return s1
+        }
+        if (t.endsWith("es") && t.length > 4 && repo.hasEnglishKey(t.dropLast(2))) return t.dropLast(2)
+        if (t.endsWith("s") && t.length > 3 && !t.endsWith("ss")) return t.dropLast(1)
+        return t
+    }
+}
