@@ -1,9 +1,12 @@
-name: Build Native Karbi LL-Bot (KLIE) APK
+name: Build & Release Native Karbi LL-Bot (KLIE) APK
 
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -30,9 +33,19 @@ jobs:
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk "Native Karbi LL-Bot (KLIE).apk"
 
-      - name: Upload Native Karbi LL-Bot (KLIE) APK
+      - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Native-Karbi-LL-Bot-KLIE-APK
           path: Native Karbi LL-Bot (KLIE).apk
           retention-days: 30
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Native Karbi LL-Bot (KLIE) — Latest APK
+          body: |
+            Automated build of **Native Karbi LL-Bot (KLIE)** for Android.
+            Download **`Native Karbi LL-Bot (KLIE).apk`** below and install directly on your phone.
+          files: Native Karbi LL-Bot (KLIE).apk

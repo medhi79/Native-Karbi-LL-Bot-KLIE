@@ -1,24 +1,83 @@
-# Native Karbi LL-Bot
+# Native Karbi LL-Bot (KLIE)
 
-Offline-first, symbolic + compositional Hills Karbi (mjw) Language Learning Bot built natively in **Kotlin + Jetpack Compose**.
+An offline-first, grammar-aware **Hills Karbi (`mjw`) Language Learning & Translation Bot** built natively for Android in **Kotlin + Jetpack Compose**, powered by the **Karbi Linguistic Intelligence Engine (KLIE)**.
 
-- **App / Repo Name:** `Native Karbi LL-Bot`
-- **Launcher Icon Label:** `Karbi LL-Bot`
-- **Architecture:** Zero neural weights, zero Python runtime on Android, zero internet required.
-  - `understanding/` — Input language detector, deterministic English `MeaningFrame` analyzer, and Karbi root/affix analyzer.
-  - `data/` — Loads Tier-1 Modern Hills Karbi Lexicon (active), Tier-2 Historical Archive (quarantined), Verified Sentence Bank, and Approved Grammar Rules from `assets/`.
-  - `memory/` — Session topic/scenario, pronoun/entity tracking, and turn history.
-  - `modules/` — Competing reply modules (`VerifiedDialogueModule`, `GrammarComposerModule`, `ScenarioTutorModule`, `FallbackModule`).
-  - `arbiter/` — Scores candidates (`Exact Match > Verified Dialogue > Compositional Grammar > Guided Scenario > Honest Fallback`), enforces Tier-1 purity, and outputs a learner-friendly `ModuleTrace`.
-  - `voice/` — Offline audio & speech hooks (Android `SpeechRecognizer` / `TextToSpeech`, teacher-recorded clips, and future `sherpa-onnx` plug-in).
-  - `ui/` — Jetpack Compose Material 3 chat UI (Karbi-first, English-second bubbles + collapsible "How It Built This" trace + quick-action chips).
+---
 
-## Getting Started
-1. Open this folder in **Android Studio** (or build via Gradle / GitHub Actions).
-2. Replace the sample entries in `app/src/main/assets/*.json` with your full exported Tier-1 lexicon, Tier-2 historical archive, verified sentences, and grammar rules.
-3. Run `./gradlew assembleDebug` to build the APK and install it side-by-side with your existing apps.
+## Download
+Grab the latest ready-to-install Android APK directly from the **[Releases](../../releases/latest)** section (`Native Karbi LL-Bot (KLIE).apk`).
 
-## Build APK Without Android Studio (GitHub Actions)
-1. Create a new GitHub repository (e.g. `Native-Karbi-LL-Bot-KLIE`).
-2. Upload all files inside this folder (including the hidden `.github/workflows/build-apk.yml` folder) to the `main` branch.
-3. Open the **Actions** tab on GitHub -> click **Build Native Karbi LL-Bot (KLIE) APK** -> download **`Native-Karbi-LL-Bot-KLIE-APK`** (unzip and install `app-debug.apk` on your Android phone).
+---
+
+## Why KLIE?
+Instead of relying on a black-box neural LLM that hallucinates Karbi words or requires millions of parallel sentences, **Native Karbi LL-Bot (KLIE)** models how humans learn a language: studying verified vocabulary, recognizing sentence patterns, and applying explicit school-book Hills Karbi grammar rules to compose and explain brand-new sentences.
+
+### Verified Knowledge Base Included
+| Dataset | Count | Role in KLIE |
+| :--- | :---: | :--- |
+| **Tier-1 Modern Hills Karbi Lexicon** | **1,561** | Active teacher-verified & textbook vocabulary (including *Ne Pi Alam* Class IV & *Karbi Lamtasam*) |
+| **Verified Sentences & Dialogues** | **1,221** | Exact & high-similarity verified translations |
+| **KLIE Induced Sentence Templates** | **232** | Reusable slot frames auto-extracted from verified sentences |
+| **Approved Grammar Rules** | **121** | Hills Karbi *Lamkuru Aron* morphology & syntax rules |
+| **Tier-2 Historical Archive (1878)** | **2,744** | Strictly quarantined read-only archive; blocked from active generation |
+
+---
+
+## 3-Layer KLIE Architecture
+
+```text
+[User Input: Typing or Voice (Mic)]
+                │
+                ▼
+  ┌────────────────────────────────────────────────────────┐
+  │  Layer 1 — Pure Offline Classical English/Karbi Parser │
+  │  • Input language detection (English / Karbi / Mixed)  │
+  │  • Contraction expansion & silent-e lemmatization      │
+  │  • Extracts MeaningFrame (Subject, Verb, Object,       │
+  │    Tense/Aspect, Mood, Polarity, Modals, Prepositions) │
+  └──────────────────────────┬─────────────────────────────┘
+                             │ (Only if enabled & Layer 1 misses)
+                             ▼
+  ┌────────────────────────────────────────────────────────┐
+  │  Layer 2 — Optional Hybrid Smart English Parser        │
+  │  • Parses messy, typo-heavy, or idiomatic English      │
+  │    strictly into MeaningFrame JSON                     │
+  │  • NEVER outputs or invents Karbi words                │
+  └──────────────────────────┬─────────────────────────────┘
+                             │
+                             ▼
+  ┌────────────────────────────────────────────────────────┐
+  │  Layer 3 — Deterministic KLIE Karbi Realizer & Arbiter │
+  │  1. VerifiedDialogueModule  (Exact & >=88% Match)      │
+  │  2. KlieTemplateModule      (232 Induced Frames)       │
+  │  3. GrammarComposerModule   (SVO -> SOV, -lo/-bom/-ji, │
+  │     onset-reduplicated negation, -ri prohibitive,      │
+  │     ne-/nang-/a- possessives, classifiers, along/arlo/ │
+  │     aphan/pen/pensi, multi-clause lapen/anke/bonta)    │
+  │  4. ScenarioTutorModule & Honest Fallback + Gap Logger │
+  │  • Arbiter enforces Tier-1 purity (blocks Tier-2)      │
+  └──────────────────────────┬─────────────────────────────┘
+                             │
+                             ▼
+  [Hills Karbi Reply + English Gloss + "How It Built This" Trace + Audio]
+```
+
+---
+
+## Key Features
+* **100% Offline Core:** Instant (<15 ms) translation with zero internet and zero neural weights required.
+* **Transparent Grammar Trace:** Expand **"How It Built This"** under any reply to see the winning module, exact roots, and Hills Karbi grammar rules applied.
+* **Voice Input & Per-Message Replay:** Speak via the built-in Android Mic button to translate, and tap the speaker icon on any message to hear it again.
+* **Persistent Chat History & Day/Night Mode:** Conversations save automatically across sessions (with a confirmation prompt before clearing), with Light and Dark Material 3 themes.
+* **Zero Hallucination & Closed-Loop Gap Logging:** Never invents unverified Karbi—stops cleanly and logs missing Tier-1 roots for teacher verification.
+
+---
+
+## Project Structure
+* `app/src/main/java/com/karbi/llbot/understanding/` — Language detector, Layer-1 `EnglishAnalyzer`, `KarbiAnalyzer`, and optional Layer-2 `HybridLlmFrameParser`.
+* `app/src/main/java/com/karbi/llbot/data/` — `KarbiRepository` loading Tier-1 lexicon, verified sentences, KLIE templates, grammar rules, and quarantined Tier-2 archive.
+* `app/src/main/java/com/karbi/llbot/modules/` — Competing reply modules (`VerifiedDialogueModule`, `KlieTemplateModule`, `GrammarComposerModule`, `ScenarioTutorModule`, `FallbackModule`).
+* `app/src/main/java/com/karbi/llbot/arbiter/` — Candidate scoring and Tier-1 purity verifier.
+* `app/src/main/java/com/karbi/llbot/memory/` — Session memory and `GapLogger`.
+* `app/src/main/java/com/karbi/llbot/voice/` — Offline `VoiceBridge` audio playback.
+* `app/src/main/java/com/karbi/llbot/ui/` — Jetpack Compose Material 3 interface (`ChatScreen`, `ChatViewModel`).

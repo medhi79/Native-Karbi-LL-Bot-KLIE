@@ -33,6 +33,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
     val state by viewModel.uiState.collectAsState()
     var inputText by remember { mutableStateOf("") }
     var showHybridDialog by remember { mutableStateOf(false) }
+    var showClearDialog by remember { mutableStateOf(false) }
     var apiKeyDraft by remember { mutableStateOf(state.geminiApiKey) }
     val listState = rememberLazyListState()
     val quickChips = listOf("I ate rice yesterday.", "Did you remember me?", "Is there school tomorrow", "Where do we eat lunch now.")
@@ -56,6 +57,23 @@ fun ChatScreen(viewModel: ChatViewModel) {
                 viewModel.sendMessage(spoken)
             }
         }
+    }
+
+    if (showClearDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDialog = false },
+            title = { Text("Clear Chat History?") },
+            text = { Text("Are you sure you want to delete all saved messages? This cannot be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.clearHistory()
+                    showClearDialog = false
+                }) { Text("Clear") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDialog = false }) { Text("Cancel") }
+            }
+        )
     }
 
     if (showHybridDialog) {
@@ -126,7 +144,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
                             contentDescription = "Auto Voice Reply"
                         )
                     }
-                    IconButton(onClick = { viewModel.clearHistory() }) {
+                    IconButton(onClick = { showClearDialog = true }) {
                         Icon(Icons.Default.DeleteSweep, contentDescription = "Clear Chat History")
                     }
                 }
