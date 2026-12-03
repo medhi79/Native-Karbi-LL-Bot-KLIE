@@ -31,6 +31,7 @@ data class ChatUiState(
     val languageMode: LanguageMode = LanguageMode.AUTO,
     val voiceEnabled: Boolean = false,
     val isDarkMode: Boolean = false,
+    val appTheme: AppTheme = AppTheme.KARBI_HILLS,
     val hybridSmartEnglishEnabled: Boolean = false,
     val geminiApiKey: String = "",
     val activeScenario: String = "Free Chat"
@@ -66,6 +67,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             messages = loadSavedHistory(),
             languageMode = LanguageMode.AUTO,
             isDarkMode = prefs.getBoolean("dark_mode", false),
+            appTheme = runCatching { AppTheme.valueOf(prefs.getString("app_theme", AppTheme.KARBI_HILLS.name) ?: AppTheme.KARBI_HILLS.name) }.getOrDefault(AppTheme.KARBI_HILLS),
             hybridSmartEnglishEnabled = prefs.getBoolean("hybrid_enabled", false),
             geminiApiKey = prefs.getString("gemini_key", "") ?: ""
         )
@@ -193,6 +195,11 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         val fresh = listOf(welcomeMessage())
         saveHistory(fresh)
         _uiState.update { it.copy(messages = fresh) }
+    }
+
+    fun setAppTheme(theme: AppTheme) {
+        prefs.edit().putString("app_theme", theme.name).apply()
+        _uiState.update { it.copy(appTheme = theme) }
     }
 
     fun toggleDarkMode() {

@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.*
@@ -25,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.karbi.llbot.model.AppTheme
 import com.karbi.llbot.model.ChatMessage
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -34,18 +36,20 @@ fun ChatScreen(viewModel: ChatViewModel) {
     var inputText by remember { mutableStateOf("") }
     var showHybridDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
     var apiKeyDraft by remember { mutableStateOf(state.geminiApiKey) }
     val listState = rememberLazyListState()
     val quickChips = listOf("I ate rice yesterday.", "Did you remember me?", "Is there school tomorrow", "Where do we eat lunch now.")
 
-    // Auto-scroll to latest message whenever messages change
+    // Matching Header & Footer color from the active theme
+    val barColor = MaterialTheme.colorScheme.surfaceContainer
+
     LaunchedEffect(state.messages.size) {
         if (state.messages.isNotEmpty()) {
             listState.animateScrollToItem(state.messages.lastIndex)
         }
     }
 
-    // Native Android Voice-to-Text launcher
     val speechLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -57,6 +61,40 @@ fun ChatScreen(viewModel: ChatViewModel) {
                 viewModel.sendMessage(spoken)
             }
         }
+    }
+
+    if (showThemeDialog) {
+        AlertDialog(
+            onDismissRequest = { showThemeDialog = false },
+            title = { Text("Choose App Theme") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    AppTheme.entries.forEach { theme ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            RadioButton(
+                                selected = state.appTheme == theme,
+                                onClick = {
+                                    viewModel.setAppTheme(theme)
+                                    showThemeDialog = false
+                                }
+                            )
+                            TextButton(onClick = {
+                                viewModel.setAppTheme(theme)
+                                showThemeDialog = false
+                            }) {
+                                Text(theme.label)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showThemeDialog = false }) { Text("Done") }
+            }
+        )
     }
 
     if (showClearDialog) {
@@ -112,6 +150,9 @@ fun ChatScreen(viewModel: ChatViewModel) {
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = barColor
+                ),
                 title = {
                     Column {
                         Text(
@@ -125,6 +166,9 @@ fun ChatScreen(viewModel: ChatViewModel) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = { showThemeDialog = true }) {
+                        Icon(Icons.Default.Palette, contentDescription = "Change Theme")
+                    }
                     IconButton(onClick = { viewModel.toggleDarkMode() }) {
                         Icon(
                             imageVector = if (state.isDarkMode) Icons.Default.LightMode else Icons.Default.DarkMode,
@@ -155,66 +199,77 @@ fun ChatScreen(viewModel: ChatViewModel) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .consumeWindowInsets(padding)
                 .imePadding()
-                .navigationBarsPadding()
         ) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(vertical = 12.dp)
+                contentPadding = PaddingValues(vertical = 8.dp)
             ) {
                 items(state.messages, key = { it.id }) { msg ->
                     MessageBubble(msg = msg, onSpeak = { viewModel.speakText(it) })
                 }
             }
 
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(quickChips) { chip ->
-                    AssistChip(onClick = { viewModel.sendMessage(chip) }, label = { Text(chip) })
-                }
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = inputText,
-                    onValueChange = { inputText = it },
-                    modifier = Modifier.weight(1f),
-                    placeholder = { Text("Type or speak in English / Karbi...") },
-                    singleLine = true
-                )
-                Spacer(Modifier.width(6.dp))
-                FilledTonalIconButton(
-                    onClick = {
-                        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IN")
-                            putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to translate to Hills Karbi")
+            // Matching Footer Surface
+            Surface(color = barColor, tonalElevation = 2.dp) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        items(quickChips) { chip ->
+                            AssistChip(
+                                onClick = { viewModel.sendMessage(chip) },
+                                label = { Text(chip, style = MaterialTheme.typography.labelSmall) }
+                            )
                         }
-                        runCatching { speechLauncher.launch(intent) }
                     }
-                ) {
-                    Icon(Icons.Default.Mic, contentDescription = "Voice Input")
-                }
-                Spacer(Modifier.width(6.dp))
-                FilledIconButton(
-                    onClick = {
-                        viewModel.sendMessage(inputText)
-                        inputText = ""
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = inputText,
+                            onValueChange = { inputText = it },
+                            modifier = Modifier.weight(1f),
+                            placeholder = { Text("Type or speak...", style = MaterialTheme.typography.bodySmall) },
+                            singleLine = true,
+                            shape = MaterialTheme.shapes.large
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        FilledTonalIconButton(
+                            onClick = {
+                                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IN")
+                                    putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to translate to Hills Karbi")
+                                }
+                                runCatching { speechLauncher.launch(intent) }
+                            },
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Icon(Icons.Default.Mic, contentDescription = "Voice Input", modifier = Modifier.size(20.dp))
+                        }
+                        Spacer(Modifier.width(4.dp))
+                        FilledIconButton(
+                            onClick = {
+                                viewModel.sendMessage(inputText)
+                                inputText = ""
+                            },
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send", modifier = Modifier.size(20.dp))
+                        }
                     }
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
                 }
             }
         }

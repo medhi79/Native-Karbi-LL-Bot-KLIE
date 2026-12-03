@@ -20291,5 +20291,18 @@
       "verified_meals_time"
     ],
     "tier": 1
+  },
+  {
+    "id": "lex_1562",
+    "english": "rainbow",
+    "karbi": "Mukak",
+    "assamese": "ৰামধেনু",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "nature"
+    ],
+    "tier": 1
   }
 ]
