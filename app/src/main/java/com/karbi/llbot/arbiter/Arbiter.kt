@@ -33,7 +33,7 @@ class Arbiter(
 
     /** Hard-blocks quarantined Tier-2 historical words from generated output. */
     private fun passesKarbiVerifier(karbiText: String): Boolean {
-        val tokens = karbiText.lowercase().split(Regex("\\s+"))
+        val tokens = karbiText.lowercase().replace(Regex("[^a-z0-9\\s'-]"), " ").split(Regex("\\s+")).filter { it.isNotBlank() }
         return tokens.none { repo.isQuarantinedHistorical(it) }
     }
 }

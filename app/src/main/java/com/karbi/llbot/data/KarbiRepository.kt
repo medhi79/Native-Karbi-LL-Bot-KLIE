@@ -15,16 +15,49 @@ class KarbiRepository(private val context: Context) {
     val englishTables: EnglishGrammarTables by lazy { loadEnglishTables() }
     val klieTemplates: List<KlieTemplate> by lazy { loadKlieTemplates() }
 
+    private fun extractEnglishKeys(english: String): List<String> {
+        val keys = LinkedHashSet<String>()
+        val k = normalize(english)
+        if (k.isNotEmpty()) keys.add(k)
+        val noParenRaw = english.replace(Regex("\\([^)]*\\)"), "")
+        val noParen = normalize(noParenRaw)
+        if (noParen.isNotEmpty()) keys.add(noParen)
+        for (part in noParenRaw.split("/", ",", ";")) {
+            val pk = normalize(part)
+            if (pk.isNotEmpty()) keys.add(pk)
+        }
+        return keys.toList()
+    }
+
     private val enIndex: Map<String, LexiconEntry> by lazy {
         val map = LinkedHashMap<String, LexiconEntry>()
         for (entry in tier1Lexicon) {
-            val k = normalize(entry.english)
-            if (k.isNotEmpty() && !map.containsKey(k)) map[k] = entry
-            val noParen = normalize(entry.english.replace(Regex("\\([^)]*\\)"), ""))
-            if (noParen.isNotEmpty() && !map.containsKey(noParen)) map[noParen] = entry
-            for (part in entry.english.split("/", ",", ";")) {
-                val pk = normalize(part.replace(Regex("\\([^)]*\\)"), ""))
-                if (pk.isNotEmpty() && !map.containsKey(pk)) map[pk] = entry
+            for (key in extractEnglishKeys(entry.english)) {
+                if (!map.containsKey(key)) map[key] = entry
+            }
+        }
+        map
+    }
+
+    private val enVerbIndex: Map<String, LexiconEntry> by lazy {
+        val map = LinkedHashMap<String, LexiconEntry>()
+        for (entry in tier1Lexicon) {
+            if (entry.pos == PartOfSpeech.VERB) {
+                for (key in extractEnglishKeys(entry.english)) {
+                    if (!map.containsKey(key)) map[key] = entry
+                }
+            }
+        }
+        map
+    }
+
+    private val enAdjIndex: Map<String, LexiconEntry> by lazy {
+        val map = LinkedHashMap<String, LexiconEntry>()
+        for (entry in tier1Lexicon) {
+            if (entry.pos == PartOfSpeech.ADJ) {
+                for (key in extractEnglishKeys(entry.english)) {
+                    if (!map.containsKey(key)) map[key] = entry
+                }
             }
         }
         map
@@ -84,6 +117,18 @@ class KarbiRepository(private val context: Context) {
         val norm = normalize(englishWord)
         val mapped = englishTables.synonyms[norm] ?: norm
         return enIndex[mapped] ?: enIndex[norm]
+    }
+
+    fun findTier1VerbByEnglish(englishWord: String): LexiconEntry? {
+        val norm = normalize(englishWord)
+        val mapped = englishTables.synonyms[norm] ?: norm
+        return enVerbIndex[mapped] ?: enVerbIndex[norm]
+    }
+
+    fun findTier1AdjByEnglish(englishWord: String): LexiconEntry? {
+        val norm = normalize(englishWord)
+        val mapped = englishTables.synonyms[norm] ?: norm
+        return enAdjIndex[mapped] ?: enAdjIndex[norm]
     }
 
     fun findTier1ByKarbi(karbiWord: String): LexiconEntry? = karbiIndex[normalize(karbiWord)]

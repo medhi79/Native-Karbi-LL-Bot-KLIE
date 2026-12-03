@@ -139,8 +139,8 @@ class GrammarComposerModule(private val repo: KarbiRepository) : ReplyModule {
 
         if (frame.mainVerb == null && frame.predicateAdj == null) return null
 
-        val verbEntry = frame.mainVerb?.let { repo.findTier1ByEnglish(it) }
-        val adjEntry = frame.predicateAdj?.let { repo.findTier1ByEnglish(it) }
+        val verbEntry = frame.mainVerb?.let { repo.findTier1VerbByEnglish(it) ?: repo.findTier1ByEnglish(it) }
+        val adjEntry = frame.predicateAdj?.let { repo.findTier1AdjByEnglish(it) ?: repo.findTier1ByEnglish(it) }
         val subjNounEntry = frame.subjectNoun?.let { repo.findTier1ByEnglish(it) }
         val locEntry = frame.location?.let { loc ->
             repo.findTier1ByEnglish(loc) ?: if (loc in properNouns) LexiconEntry("pn_$loc", loc, loc.replaceFirstChar { it.uppercase() }, pos = PartOfSpeech.NOUN) else null

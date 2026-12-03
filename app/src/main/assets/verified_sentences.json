@@ -3898,7 +3898,7 @@
   {
     "id": "ver_0490",
     "english": "I want to buy this.",
-    "karbi": "Ne la namji. / Neli han chonam damji (I will buy vegetables)",
+    "karbi": "Ne la namji.",
     "assamese": "",
     "intent": "Buying",
     "source": "frames"
@@ -3938,7 +3938,7 @@
   {
     "id": "ver_0495",
     "english": "Forgive me / I am sorry.",
-    "karbi": "Ne neli phan diyah non. / ning oi (be sorry for)",
+    "karbi": "Ne neli phan diyah non.",
     "assamese": "",
     "intent": "Saying Sorry / Pardon",
     "source": "frames"

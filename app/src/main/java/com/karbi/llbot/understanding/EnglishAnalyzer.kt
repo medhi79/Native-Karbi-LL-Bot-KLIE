@@ -32,7 +32,7 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
     private val possessives = setOf("my","your","his","her","our","their")
     private val pronouns = setOf("i","you","he","she","we","they")
     private val objPronouns = setOf("me","him","her","us","them")
-    private val places = setOf("market","school","home","house","office","hospital","village","town","diphu","room")
+    private val places = setOf("market","school","home","house","office","hospital","village","town","diphu","guwahati","room","forest","hill","river","field","garden","road","path","city","world","bank")
 
     fun analyze(rawText: String, detectedLang: InputLanguage): MeaningFrame {
         val tables = repo.englishTables
@@ -70,9 +70,13 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
             "must" in rawTokens || "should" in rawTokens -> ModalType.MUST
             else -> ModalType.NONE
         }
+        val hasRegularPastEd = rawTokens.any { tok ->
+            tok.endsWith("ed") && tok.length > 3 && tok !in stopWords &&
+                repo.findTier1VerbByEnglish(lemmatize(tok)) != null
+        }
         val aspect = when {
             "did" in rawTokens || "was" in rawTokens || "were" in rawTokens ||
-                rawTokens.any { it in tables.irregPast.keys } -> Aspect.COMPLETED_PAST
+                rawTokens.any { it in tables.irregPast.keys } || hasRegularPastEd -> Aspect.COMPLETED_PAST
             "will" in rawTokens -> Aspect.FUTURE
             rawTokens.any { it.endsWith("ing") } -> Aspect.PROGRESSIVE
             else -> Aspect.SIMPLE
@@ -121,14 +125,14 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
         val verbIdx = mapped.indexOfFirst { tok ->
             tok !in stopWords && tok !in pronouns && tok !in possessives &&
                 tok != whWord && tok != timeAdverb && tok !in places && tok != instrument &&
-                repo.findTier1ByEnglish(tok)?.pos == PartOfSpeech.VERB
+                repo.findTier1VerbByEnglish(tok) != null
         }
         var mainVerb = if (verbIdx >= 0) mapped[verbIdx] else null
 
         val adjIdx = if (mainVerb == null || mainVerb == "feel") {
             mapped.indexOfFirst { tok ->
                 tok !in stopWords && tok !in pronouns && tok !in possessives &&
-                    repo.findTier1ByEnglish(tok)?.pos == PartOfSpeech.ADJ
+                    repo.findTier1AdjByEnglish(tok) != null
             }
         } else -1
         val predicateAdj = if (adjIdx >= 0) mapped[adjIdx] else null
@@ -162,6 +166,14 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
         }
 
         val location = mapped.firstOrNull { it in places && it != subjNoun }
+        val hasCopula = rawTokens.any { it in setOf("am", "is", "are", "was", "were") }
+        val hasLocTarget = whWord == "where" || location != null || timeAdverb in setOf("here", "there", "outside")
+        if (mainVerb == null && predicateAdj == null && hasCopula && hasLocTarget && (subjPronoun != null || subjNoun != null)) {
+            mainVerb = "stay"
+        }
+        if (mainVerb == "rain" && subjPronoun == null && subjNoun == null) {
+            subjNoun = "rain"
+        }
         var recipient: String? = null
         var objPossessive: String? = null
         var objCount: Int? = null
@@ -230,14 +242,30 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
             val s1 = t.dropLast(3)
             if (repo.hasEnglishKey(s1)) return s1
             if (repo.hasEnglishKey(s1 + "e")) return s1 + "e"
+            if (s1.length > 2 && s1.last() == s1[s1.length - 2]) {
+                val s3 = s1.dropLast(1)
+                if (repo.hasEnglishKey(s3)) return s3
+            }
             return s1
+        }
+        if (t.endsWith("ied") && t.length > 4) {
+            val sy = t.dropLast(3) + "y"
+            if (repo.hasEnglishKey(sy)) return sy
         }
         if (t.endsWith("ed") && t.length > 4) {
             val s1 = t.dropLast(2)
             if (repo.hasEnglishKey(s1)) return s1
             val s2 = t.dropLast(1)
             if (repo.hasEnglishKey(s2)) return s2
+            if (s1.length > 2 && s1.last() == s1[s1.length - 2]) {
+                val s3 = s1.dropLast(1)
+                if (repo.hasEnglishKey(s3)) return s3
+            }
             return s1
+        }
+        if (t.endsWith("ies") && t.length > 4) {
+            val sy = t.dropLast(3) + "y"
+            if (repo.hasEnglishKey(sy)) return sy
         }
         if (t.endsWith("es") && t.length > 4 && repo.hasEnglishKey(t.dropLast(2))) return t.dropLast(2)
         if (t.endsWith("s") && t.length > 3 && !t.endsWith("ss")) return t.dropLast(1)
