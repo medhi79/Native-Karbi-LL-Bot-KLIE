@@ -19,9 +19,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -30,9 +27,12 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
 
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk "Native Karbi LL-Bot (KLIE).apk"
+
       - name: Upload Native Karbi LL-Bot (KLIE) APK
         uses: actions/upload-artifact@v4
         with:
           name: Native-Karbi-LL-Bot-KLIE-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: Native Karbi LL-Bot (KLIE).apk
           retention-days: 30

@@ -1,6 +1,7 @@
 package com.karbi.llbot.ui
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.karbi.llbot.arbiter.Arbiter
@@ -21,18 +22,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
 import java.util.UUID
 
 data class ChatUiState(
     val messages: List<ChatMessage> = emptyList(),
-    val languageMode: LanguageMode = LanguageMode.KARBI_FIRST,
+    val languageMode: LanguageMode = LanguageMode.AUTO,
     val voiceEnabled: Boolean = false,
+    val isDarkMode: Boolean = false,
     val hybridSmartEnglishEnabled: Boolean = false,
     val geminiApiKey: String = "",
     val activeScenario: String = "Free Chat"
 )
 
 class ChatViewModel(application: Application) : AndroidViewModel(application) {
+    private val prefs = application.getSharedPreferences("karbi_llbot_prefs", Context.MODE_PRIVATE)
     private val repo = KarbiRepository(application)
     private val detector = InputLanguageDetector(repo)
     private val offlineParser = EnglishAnalyzer(repo)
@@ -58,17 +63,83 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(
         ChatUiState(
-            messages = listOf(
-                ChatMessage(
-                    id = UUID.randomUUID().toString(),
-                    isUser = false,
-                    primaryText = "Kárdom! Neli Native Karbi LL-Bot (3-Layer KLIE).",
-                    secondaryText = "Loaded ${repo.tier1Lexicon.size} Tier-1 words, ${repo.verifiedSentences.size} verified sentences & ${repo.klieTemplates.size} KLIE templates. Layer 1 runs 100% offline."
-                )
-            )
+            messages = loadSavedHistory(),
+            languageMode = LanguageMode.AUTO,
+            isDarkMode = prefs.getBoolean("dark_mode", false),
+            hybridSmartEnglishEnabled = prefs.getBoolean("hybrid_enabled", false),
+            geminiApiKey = prefs.getString("gemini_key", "") ?: ""
         )
     )
     val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
+
+    private fun welcomeMessage(): ChatMessage = ChatMessage(
+        id = "welcome",
+        isUser = false,
+        primaryText = "Kárdom! Neli Native Karbi LL-Bot (KLIE).",
+        secondaryText = "Loaded ${repo.tier1Lexicon.size} Tier-1 words, ${repo.verifiedSentences.size} verified sentences & ${repo.klieTemplates.size} KLIE templates. Type or tap the mic to translate."
+    )
+
+    private fun loadSavedHistory(): List<ChatMessage> {
+        val raw = prefs.getString("chat_history", null) ?: return listOf(welcomeMessage())
+        return runCatching {
+            val arr = JSONArray(raw)
+            if (arr.length() == 0) return listOf(welcomeMessage())
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    val traceObj = o.optJSONObject("trace")
+                    val trace = traceObj?.let { t ->
+                        fun toList(k: String): List<String> {
+                            val a = t.optJSONArray(k) ?: return emptyList()
+                            return List(a.length()) { idx -> a.getString(idx) }
+                        }
+                        ModuleTrace(
+                            winningModule = t.optString("winningModule", ""),
+                            confidence = t.optDouble("confidence", 0.0).toFloat(),
+                            rulesApplied = toList("rulesApplied"),
+                            rootsUsed = toList("rootsUsed"),
+                            missingTier1Words = toList("missingTier1Words")
+                        )
+                    }
+                    add(
+                        ChatMessage(
+                            id = o.optString("id", UUID.randomUUID().toString()),
+                            isUser = o.optBoolean("isUser", false),
+                            primaryText = o.optString("primaryText", ""),
+                            secondaryText = if (o.isNull("secondaryText")) null else o.optString("secondaryText"),
+                            detectedTag = if (o.isNull("detectedTag")) null else o.optString("detectedTag"),
+                            trace = trace
+                        )
+                    )
+                }
+            }
+        }.getOrElse { listOf(welcomeMessage()) }
+    }
+
+    private fun saveHistory(messages: List<ChatMessage>) {
+        val trimmed = messages.takeLast(120)
+        val arr = JSONArray()
+        for (m in trimmed) {
+            val o = JSONObject().apply {
+                put("id", m.id)
+                put("isUser", m.isUser)
+                put("primaryText", m.primaryText)
+                put("secondaryText", m.secondaryText)
+                put("detectedTag", m.detectedTag)
+                m.trace?.let { t ->
+                    put("trace", JSONObject().apply {
+                        put("winningModule", t.winningModule)
+                        put("confidence", t.confidence.toDouble())
+                        put("rulesApplied", JSONArray(t.rulesApplied))
+                        put("rootsUsed", JSONArray(t.rootsUsed))
+                        put("missingTier1Words", JSONArray(t.missingTier1Words))
+                    })
+                }
+            }
+            arr.put(o)
+        }
+        prefs.edit().putString("chat_history", arr.toString()).apply()
+    }
 
     fun sendMessage(input: String) {
         val trimmed = input.trim()
@@ -76,12 +147,14 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
         val lang = detector.detect(trimmed)
         val userMsg = ChatMessage(UUID.randomUUID().toString(), true, trimmed, detectedTag = lang.name)
-        _uiState.update { it.copy(messages = it.messages + userMsg) }
+        _uiState.update {
+            val updated = it.messages + userMsg
+            saveHistory(updated)
+            it.copy(messages = updated)
+        }
 
         viewModelScope.launch {
             var reply = translateOffline(trimmed, lang)
-
-            // Layer 2: Optional Hybrid Smart English Parser fallback (ONLY parses English -> MeaningFrame JSON, NEVER outputs Karbi)
             val st = _uiState.value
             if (st.hybridSmartEnglishEnabled && st.geminiApiKey.isNotBlank() && lang != InputLanguage.KARBI &&
                 (reply.isFallback || reply.trace.missingTier1Words.isNotEmpty())
@@ -103,9 +176,29 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 else -> reply.karbiText to reply.englishGloss
             }
             val botMsg = ChatMessage(UUID.randomUUID().toString(), false, primary, secondary, trace = reply.trace)
-            _uiState.update { it.copy(messages = it.messages + botMsg) }
-            if (_uiState.value.voiceEnabled) voice.speakEnglish(reply.englishGloss)
+            _uiState.update {
+                val updated = it.messages + botMsg
+                saveHistory(updated)
+                it.copy(messages = updated)
+            }
+            if (_uiState.value.voiceEnabled) voice.speakEnglish(reply.karbiText)
         }
+    }
+
+    fun speakText(text: String) {
+        if (text.isNotBlank()) voice.speakEnglish(text)
+    }
+
+    fun clearHistory() {
+        val fresh = listOf(welcomeMessage())
+        saveHistory(fresh)
+        _uiState.update { it.copy(messages = fresh) }
+    }
+
+    fun toggleDarkMode() {
+        val next = !_uiState.value.isDarkMode
+        prefs.edit().putBoolean("dark_mode", next).apply()
+        _uiState.update { it.copy(isDarkMode = next) }
     }
 
     private fun translateOffline(text: String, lang: InputLanguage): BotReply {
@@ -131,24 +224,24 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setHybridSmartEnglish(enabled: Boolean, apiKey: String) {
-        _uiState.update { it.copy(hybridSmartEnglishEnabled = enabled, geminiApiKey = apiKey.trim()) }
+        val cleanKey = apiKey.trim()
+        prefs.edit()
+            .putBoolean("hybrid_enabled", enabled)
+            .putString("gemini_key", cleanKey)
+            .apply()
+        _uiState.update { it.copy(hybridSmartEnglishEnabled = enabled, geminiApiKey = cleanKey) }
     }
 
     fun cycleLanguageMode() {
         val next = when (_uiState.value.languageMode) {
-            LanguageMode.KARBI_FIRST -> LanguageMode.AUTO
-            LanguageMode.AUTO -> LanguageMode.ENGLISH_PROMPT
-            LanguageMode.ENGLISH_PROMPT -> LanguageMode.KARBI_FIRST
+            LanguageMode.AUTO -> LanguageMode.KARBI_FIRST
+            LanguageMode.KARBI_FIRST -> LanguageMode.ENGLISH_PROMPT
+            LanguageMode.ENGLISH_PROMPT -> LanguageMode.AUTO
         }
         _uiState.update { it.copy(languageMode = next) }
     }
 
     fun toggleVoice() = _uiState.update { it.copy(voiceEnabled = !it.voiceEnabled) }
-
-    fun selectScenario(scenario: String) {
-        memory.resetScenario(scenario)
-        _uiState.update { it.copy(activeScenario = scenario) }
-    }
 
     override fun onCleared() {
         super.onCleared()
