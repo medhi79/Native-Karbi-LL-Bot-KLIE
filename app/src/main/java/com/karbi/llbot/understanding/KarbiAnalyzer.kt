@@ -13,8 +13,8 @@ class KarbiAnalyzer {
 
     fun analyze(karbiInput: String): KarbiAnalysis {
         val tokens = karbiInput.trim().lowercase()
-            .replace(Regex("[^a-zA-Z0-9\\s'-]"), " ")
-            .split(Regex("\\s+"))
+            .replace(Regex("[^a-zA-Z0-9\s'-]"), " ")
+            .split(Regex("\s+"))
             .filter { it.isNotBlank() }
 
         val hasQ = karbiInput.trim().endsWith("?") || tokens.lastOrNull() == "ma"

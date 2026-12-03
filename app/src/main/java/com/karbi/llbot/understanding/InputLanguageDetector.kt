@@ -12,8 +12,8 @@ class InputLanguageDetector(private val repo: KarbiRepository) {
 
     fun detect(text: String): InputLanguage {
         val tokens = text.lowercase()
-            .replace(Regex("[^a-zA-Z0-9\\s'-]"), " ")
-            .split(Regex("\\s+"))
+            .replace(Regex("[^a-zA-Z0-9\s'-]"), " ")
+            .split(Regex("\s+"))
             .filter { it.isNotBlank() }
 
         if (tokens.isEmpty()) return InputLanguage.UNKNOWN

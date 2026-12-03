@@ -162,8 +162,10 @@ private fun MessageBubble(msg: ChatMessage) {
                     if (showTrace) {
                         Text(
                             text = buildString {
-                                if (trace.rulesApplied.isNotEmpty()) appendLine("Rules: ${trace.rulesApplied.joinToString(", ")}")
-                                if (trace.rootsUsed.isNotEmpty()) appendLine("Roots: ${trace.rootsUsed.joinToString(", ")}")
+                                if (trace.rulesApplied.isNotEmpty()) append("Rules: ${trace.rulesApplied.joinToString(", ")}
+")
+                                if (trace.rootsUsed.isNotEmpty()) append("Roots: ${trace.rootsUsed.joinToString(", ")}
+")
                                 if (trace.missingTier1Words.isNotEmpty()) append("Missing Tier-1: ${trace.missingTier1Words.joinToString(", ")}")
                             }.trim(),
                             style = MaterialTheme.typography.labelSmall
