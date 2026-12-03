@@ -8,7 +8,16 @@ enum class Aspect { SIMPLE, COMPLETED_PAST, PROGRESSIVE, FUTURE }
 enum class ModalType { NONE, CAN, MUST }
 enum class InputLanguage { ENGLISH, KARBI, MIXED, UNKNOWN }
 enum class LanguageMode { AUTO, KARBI_FIRST, ENGLISH_PROMPT }
-enum class AppTheme(val label: String) { KARBI_HILLS("Karbi Hills"), INDIGO("Indigo Classic"), TERRACOTTA("Warm Terracotta"), OCEAN("Ocean Teal") }
+enum class AppTheme(val label: String, val swatchHex: Long) {
+    KARBI_HILLS("Karbi Hills", 0xFF2E7D32),
+    INDIGO("Indigo Classic", 0xFF3949AB),
+    TERRACOTTA("Warm Terracotta", 0xFFC64724),
+    OCEAN("Ocean Teal", 0xFF00838F),
+    AMBER("Sunset Amber", 0xFFD97706),
+    PLUM("Royal Plum", 0xFF7E22CE),
+    ROSE("Rose Blossom", 0xFFBE185D),
+    SLATE("Slate Minimal", 0xFF475569)
+}
 
 data class LexiconEntry(
     val id: String,

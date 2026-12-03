@@ -5,7 +5,11 @@ import android.content.Intent
 import android.speech.RecognizerIntent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -24,6 +28,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.karbi.llbot.model.AppTheme
@@ -41,8 +47,8 @@ fun ChatScreen(viewModel: ChatViewModel) {
     val listState = rememberLazyListState()
     val quickChips = listOf("I ate rice yesterday.", "Did you remember me?", "Is there school tomorrow", "Where do we eat lunch now.")
 
-    // Matching Header & Footer color from the active theme
-    val barColor = MaterialTheme.colorScheme.surfaceContainer
+    // Neutral matching Header & Footer (white in Day mode, clean dark in Night mode)
+    val barColor = MaterialTheme.colorScheme.surface
 
     LaunchedEffect(state.messages.size) {
         if (state.messages.isNotEmpty()) {
@@ -66,9 +72,12 @@ fun ChatScreen(viewModel: ChatViewModel) {
     if (showThemeDialog) {
         AlertDialog(
             onDismissRequest = { showThemeDialog = false },
-            title = { Text("Choose App Theme") },
+            title = { Text("Choose Chat Theme") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
                     AppTheme.entries.forEach { theme ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -81,6 +90,13 @@ fun ChatScreen(viewModel: ChatViewModel) {
                                     showThemeDialog = false
                                 }
                             )
+                            Box(
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(theme.swatchHex))
+                            )
+                            Spacer(Modifier.width(8.dp))
                             TextButton(onClick = {
                                 viewModel.setAppTheme(theme)
                                 showThemeDialog = false
@@ -148,6 +164,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
     }
 
     Scaffold(
+        containerColor = barColor,
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -202,11 +219,13 @@ fun ChatScreen(viewModel: ChatViewModel) {
                 .consumeWindowInsets(padding)
                 .imePadding()
         ) {
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
             LazyColumn(
                 state = listState,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.background)
                     .padding(horizontal = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(vertical = 8.dp)
@@ -215,9 +234,10 @@ fun ChatScreen(viewModel: ChatViewModel) {
                     MessageBubble(msg = msg, onSpeak = { viewModel.speakText(it) })
                 }
             }
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
 
-            // Matching Footer Surface
-            Surface(color = barColor, tonalElevation = 2.dp) {
+            // Matching Footer Surface (same clean white/dark color as header)
+            Surface(color = barColor, tonalElevation = 0.dp) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
