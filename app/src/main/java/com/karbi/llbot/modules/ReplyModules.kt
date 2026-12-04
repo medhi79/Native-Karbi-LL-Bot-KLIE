@@ -181,15 +181,24 @@ class GrammarComposerModule(private val repo: KarbiRepository) : ReplyModule {
             if (pref.isNotEmpty()) rules += "Subject Possessive ($pref)"
             roots += "${subjNounEntry.english} -> ${subjNounEntry.karbi}"
         } else if (frame.mood != Mood.IMPERATIVE) {
-            val sk = pronounMap[frame.subjectPronoun ?: "i"] ?: "Ne"
+            val isInclusiveWe = frame.subjectPronoun == "we" &&
+                (frame.mood == Mood.WH_QUESTION || frame.mood == Mood.YES_NO_QUESTION)
+            val sk = if (isInclusiveWe) "Itum" else pronounMap[frame.subjectPronoun ?: "i"] ?: "Ne"
             parts += sk; roots += sk
+            if (isInclusiveWe) rules += "Inclusive We (Itum)"
         }
 
         frame.timeAdverb?.let { adv ->
             repo.englishTables.timeAdverbs[adv]?.let { kAdv -> parts += kAdv; roots += "$adv -> $kAdv"; rules += "Time Adverb" }
         }
         frame.whWord?.let { wh ->
-            repo.englishTables.whWords[wh]?.let { kWh -> parts += kWh.lowercase(); roots += "$wh -> $kWh"; rules += "WH-Question" }
+            repo.englishTables.whWords[wh]?.let { kWh ->
+                val baseWh = kWh.lowercase()
+                val framedWh = if (wh in setOf("where", "who")) "$baseWh si" else baseWh
+                parts += framedWh
+                roots += "$wh -> $kWh"
+                rules += if (wh in setOf("where", "who")) "WH-Question Focus ($framedWh)" else "WH-Question"
+            }
         }
         if (instrEntry != null) {
             val mark = if (instrEntry.pos == PartOfSpeech.PRON) "pen" else "pensi"
@@ -248,6 +257,15 @@ class GrammarComposerModule(private val repo: KarbiRepository) : ReplyModule {
                     } else if (frame.polarity == Polarity.NEGATIVE) {
                         val negS = if (verbEntry.english == "have") "ave" else verbEntry.negForm.ifBlank { reduplicateNegation(vRoot) }
                         parts += negS; rules += "Hills Karbi Negation ($negS)"
+                    } else if (frame.mood == Mood.WH_QUESTION && frame.aspect in setOf(Aspect.SIMPLE, Aspect.FUTURE)) {
+                        val nom = if (vRoot.lowercase().startsWith("ke") || vRoot.lowercase().startsWith("ka")) vRoot else "ke$vRoot"
+                        if (frame.aspect == Aspect.FUTURE) {
+                            parts += "${nom}ji"
+                            rules += "WH Nominalized Future (ke-...-ji)"
+                        } else {
+                            parts += nom
+                            rules += "WH Nominalized Verb (ke-)"
+                        }
                     } else {
                         parts += vRoot
                         when (frame.aspect) {

@@ -101,7 +101,7 @@ class KarbiRepository(private val context: Context) {
     }
 
     private val grammarSafeTokens = setOf(
-        "ne","nang","alang","netum","alangtum","lo","bom","ji","po","ma",
+        "ne","nang","alang","netum","itum","ilitum","alangtum","lo","si","bom","ji","po","ma",
         "along","arlo","aphan","pensi","pen","un","nangji","nangne","do",
         "ave","kali","anke","bonta","lasi","sita","ansi","pe","pa","che",
         "ke","ka","etlo","ri","ong","keding","angtan","lapen","achar"

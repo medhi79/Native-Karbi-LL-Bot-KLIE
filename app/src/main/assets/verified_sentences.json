@@ -9710,5 +9710,77 @@
     "assamese": "",
     "intent": "Karbi Class IV Textbook",
     "source": "verified_source_new"
+  },
+  {
+    "id": "ver_1215",
+    "english": "How are you?",
+    "karbi": "Kosonlo?",
+    "assamese": "তুমি কেনে আছা?",
+    "intent": "Well-being question",
+    "source": "karbi_online_greetings"
+  },
+  {
+    "id": "ver_1216",
+    "english": "I am fine",
+    "karbi": "Ne mesenlang",
+    "assamese": "মই ভালে আছোঁ।",
+    "intent": "Response",
+    "source": "karbi_online_greetings"
+  },
+  {
+    "id": "ver_1217",
+    "english": "Are you well?",
+    "karbi": "Mesen ma?",
+    "assamese": "তুমি ভালে আছানে?",
+    "intent": "Well-being question",
+    "source": "karbi_online_greetings"
+  },
+  {
+    "id": "ver_1218",
+    "english": "Fine",
+    "karbi": "Mesen",
+    "assamese": "ভাল।",
+    "intent": "Response",
+    "source": "karbi_online_greetings"
+  },
+  {
+    "id": "ver_1219",
+    "english": "Have you eaten?",
+    "karbi": "An choetloma?",
+    "assamese": "তুমি ভাত খালানে?",
+    "intent": "Meal-related greeting",
+    "source": "karbi_online_greetings"
+  },
+  {
+    "id": "ver_1220",
+    "english": "Where are you going?",
+    "karbi": "Konatlo kedampo?",
+    "assamese": "তুমি ক'লৈ গৈ আছা?",
+    "intent": "Destination question",
+    "source": "karbi_online_greetings"
+  },
+  {
+    "id": "ver_1221",
+    "english": "Are you there?",
+    "karbi": "Nangbang doma?",
+    "assamese": "তুমি আছানে?",
+    "intent": "Visitor greeting",
+    "source": "karbi_online_greetings"
+  },
+  {
+    "id": "ver_1222",
+    "english": "Yes, I am here",
+    "karbi": "Do",
+    "assamese": "হয়, আছোঁ।",
+    "intent": "Response",
+    "source": "karbi_online_greetings"
+  },
+  {
+    "id": "ver_1223",
+    "english": "Good to see you",
+    "karbi": "Mesen nangme",
+    "assamese": "তোমাক দেখি ভাল লাগিল।",
+    "intent": "Welcome greeting",
+    "source": "karbi_online_greetings"
   }
 ]

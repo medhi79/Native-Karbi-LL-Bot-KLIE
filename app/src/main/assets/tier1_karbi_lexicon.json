@@ -20256,7 +20256,7 @@
   {
     "id": "lex_1559",
     "english": "lunch",
-    "karbi": "aning an",
+    "karbi": "an",
     "assamese": "দুপৰীয়াৰ আহাৰ",
     "pos": "NOUN",
     "transitivity": "NONE",
@@ -20562,6 +20562,162 @@
     "negForm": "",
     "semanticTags": [
       "kldb_school_grammar"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1583",
+    "english": "search",
+    "karbi": "kiri",
+    "assamese": "",
+    "pos": "VERB",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "verified_verbs_pdf"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1584",
+    "english": "share",
+    "karbi": "chepi",
+    "assamese": "",
+    "pos": "VERB",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "verified_verbs_pdf"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1585",
+    "english": "try",
+    "karbi": "bori",
+    "assamese": "",
+    "pos": "VERB",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "verified_verbs_pdf"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1586",
+    "english": "harvest",
+    "karbi": "sokbi",
+    "assamese": "",
+    "pos": "VERB",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "verified_verbs_pdf"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1587",
+    "english": "pour",
+    "karbi": "dung",
+    "assamese": "",
+    "pos": "VERB",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "verified_verbs_pdf"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1588",
+    "english": "late",
+    "karbi": "keder",
+    "assamese": "",
+    "pos": "ADJ",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "verified_adverbs_pdf"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1589",
+    "english": "quietly",
+    "karbi": "doklip",
+    "assamese": "",
+    "pos": "ADV",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "verified_adverbs_pdf"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1590",
+    "english": "less",
+    "karbi": "asap",
+    "assamese": "",
+    "pos": "ADV",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "verified_adverbs_pdf"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1591",
+    "english": "across",
+    "karbi": "kepar",
+    "assamese": "",
+    "pos": "POSTP",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "verified_adverbs_pdf"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1592",
+    "english": "until",
+    "karbi": "juetik",
+    "assamese": "",
+    "pos": "ADV",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "verified_adverbs_pdf"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1593",
+    "english": "since",
+    "karbi": "mopen",
+    "assamese": "",
+    "pos": "ADV",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "verified_adverbs_pdf"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1594",
+    "english": "maybe",
+    "karbi": "lailo",
+    "assamese": "",
+    "pos": "ADV",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "verified_adverbs_pdf"
     ],
     "tier": 1
   }
