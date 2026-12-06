@@ -2567,7 +2567,7 @@
     "assamese": "",
     "pos": "VERB",
     "transitivity": "NONE",
-    "negForm": "",
+    "negForm": "vanve",
     "semanticTags": [
       "market"
     ],
@@ -20770,6 +20770,32 @@
     "negForm": "",
     "semanticTags": [
       "lamtasam_p100"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1599",
+    "english": "venison",
+    "karbi": "thijok a'ok",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "lamtasam_p135"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1600",
+    "english": "smoke",
+    "karbi": "duma mong",
+    "assamese": "",
+    "pos": "VERB",
+    "transitivity": "NONE",
+    "negForm": "duma mongme",
+    "semanticTags": [
+      "lamtasam_p101"
     ],
     "tier": 1
   }

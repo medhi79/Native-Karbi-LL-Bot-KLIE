@@ -279,7 +279,7 @@ class GrammarComposerModule(private val repo: KarbiRepository) : ReplyModule {
                 }
                 ModalType.NONE -> {
                     if (frame.mood == Mood.IMPERATIVE && frame.polarity == Polarity.NEGATIVE) {
-                        parts += "$vRoot ri"; rules += "Prohibitive Imperative (ri)"
+                        parts += if (frame.isPolite) "${vRoot}ikri" else "${vRoot}ri"; rules += if (frame.isPolite) "Polite Prohibitive (-ikri)" else "Prohibitive Imperative (-ri)"
                     } else if (frame.polarity == Polarity.NEGATIVE) {
                         val negS = if (verbEntry.english == "have") "ave" else verbEntry.negForm.ifBlank { reduplicateNegation(vRoot) }
                         parts += negS; rules += "Hills Karbi Negation ($negS)"

@@ -9882,7 +9882,7 @@
   {
     "id": "ver_1236",
     "english": "Do not play football!",
-    "karbi": "Football pathu ri.",
+    "karbi": "Football pathuri.",
     "assamese": "",
     "intent": "Prohibitive Imperative",
     "source": "verified_lamtasam_negation"
@@ -9890,7 +9890,7 @@
   {
     "id": "ver_1237",
     "english": "Do not eat rice!",
-    "karbi": "An cho ri.",
+    "karbi": "An chori.",
     "assamese": "",
     "intent": "Prohibitive Imperative",
     "source": "verified_lamtasam_negation"
