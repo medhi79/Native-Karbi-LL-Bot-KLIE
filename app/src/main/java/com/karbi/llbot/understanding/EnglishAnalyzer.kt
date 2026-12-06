@@ -77,8 +77,11 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
         val hasPastBe = "was" in rawTokens || "were" in rawTokens
         val hasAnyBe = hasPastBe || "am" in rawTokens || "is" in rawTokens || "are" in rawTokens || "be" in rawTokens
         val hasIng = rawTokens.any { it.endsWith("ing") }
+        val hasHaveAux = ("have" in rawTokens || "has" in rawTokens || "had" in rawTokens) &&
+            (hasRegularPastEd || rawTokens.any { it in tables.irregPast.keys && it != "had" })
         val isPassive = hasAnyBe && (hasRegularPastEd || rawTokens.any { it in tables.irregPast.keys })
         val aspect = when {
+            hasHaveAux -> Aspect.PRESENT_PERFECT
             hasPastBe && hasIng -> Aspect.PAST_CONTINUOUS
             "will" in rawTokens || "shall" in rawTokens -> Aspect.FUTURE
             isPassive && !hasPastBe && hasIng -> Aspect.PROGRESSIVE
@@ -144,6 +147,7 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
 
         val verbIdx = mapped.indexOfFirst { tok ->
             tok !in stopWords && tok !in pronouns && tok !in possessives &&
+                !(hasHaveAux && tok == "have") &&
                 tok != whWord && tok != timeAdverb && tok !in places && tok != instrument &&
                 repo.findTier1VerbByEnglish(tok) != null
         }

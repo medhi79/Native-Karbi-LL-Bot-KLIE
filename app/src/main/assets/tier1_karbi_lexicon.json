@@ -20798,5 +20798,18 @@
       "lamtasam_p101"
     ],
     "tier": 1
+  },
+  {
+    "id": "lex_1601",
+    "english": "apple",
+    "karbi": "apple",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "food"
+    ],
+    "tier": 1
   }
 ]

@@ -280,6 +280,13 @@ class GrammarComposerModule(private val repo: KarbiRepository) : ReplyModule {
                 ModalType.NONE -> {
                     if (frame.mood == Mood.IMPERATIVE && frame.polarity == Polarity.NEGATIVE) {
                         parts += if (frame.isPolite) "${vRoot}ikri" else "${vRoot}ri"; rules += if (frame.isPolite) "Polite Prohibitive (-ikri)" else "Prohibitive Imperative (-ri)"
+                    } else if (frame.polarity == Polarity.NEGATIVE && frame.aspect == Aspect.PROGRESSIVE) {
+                        val vParts = vRoot.split(" ")
+                        val lastV = vParts.last()
+                        val nomLast = if (lastV.lowercase().startsWith("ke") || lastV.lowercase().startsWith("ka")) lastV else "ke$lastV"
+                        val nomFull = if (vParts.size > 1) "${vParts.dropLast(1).joinToString(" ")} $nomLast" else nomLast
+                        parts += "$nomFull kali"
+                        rules += "Negative Progressive (ke-... kali)"
                     } else if (frame.polarity == Polarity.NEGATIVE) {
                         val negS = if (verbEntry.english == "have") "ave" else verbEntry.negForm.ifBlank { reduplicateNegation(vRoot) }
                         parts += negS; rules += "Hills Karbi Negation ($negS)"
@@ -296,6 +303,10 @@ class GrammarComposerModule(private val repo: KarbiRepository) : ReplyModule {
                         parts += vRoot
                         when (frame.aspect) {
                             Aspect.COMPLETED_PAST -> { parts += "lo"; rules += "Completed (-lo)" }
+                            Aspect.PRESENT_PERFECT -> {
+                                parts[parts.lastIndex] = "${vRoot}'etlo"
+                                rules += "Present Perfect (-etlo)"
+                            }
                             Aspect.PAST_CONTINUOUS -> { parts += "bomlo"; rules += "Past Continuous (-bomlo)" }
                             Aspect.PROGRESSIVE -> { parts += "bom"; rules += "Progressive (-bom)" }
                             Aspect.FUTURE -> { parts += "ji"; rules += "Future (-ji)" }
