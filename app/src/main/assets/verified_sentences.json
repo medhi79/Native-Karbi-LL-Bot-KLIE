@@ -4282,7 +4282,7 @@
   {
     "id": "ver_0539",
     "english": "I shall be loved",
-    "karbi": "Nephan aning dokji Nephan aning dokbomji",
+    "karbi": "Nephan aning dokji",
     "assamese": "",
     "intent": "Karbi Lamtasam",
     "source": "verified_source_new"
@@ -4290,7 +4290,7 @@
   {
     "id": "ver_0540",
     "english": "You will be loved",
-    "karbi": "Nangphan aning dokji Nangphan aning dokbomji",
+    "karbi": "Nangphan aning dokji",
     "assamese": "",
     "intent": "Karbi Lamtasam",
     "source": "verified_source_new"
@@ -4298,7 +4298,7 @@
   {
     "id": "ver_0541",
     "english": "He will be loved",
-    "karbi": "Laphan aning dokji Laphan aning dokbomji",
+    "karbi": "Laphan aning dokji",
     "assamese": "",
     "intent": "Karbi Lamtasam",
     "source": "verified_source_new"
@@ -9782,5 +9782,117 @@
     "assamese": "তোমাক দেখি ভাল লাগিল।",
     "intent": "Welcome greeting",
     "source": "karbi_online_greetings"
+  },
+  {
+    "id": "ver_1224",
+    "english": "You were loved",
+    "karbi": "Nangphan aning doklo",
+    "assamese": "",
+    "intent": "Karbi Lamtasam Passive Paradigm",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "ver_1225",
+    "english": "You were being loved",
+    "karbi": "Nangphan aning dokbomlo",
+    "assamese": "",
+    "intent": "Karbi Lamtasam Passive Paradigm",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "ver_1226",
+    "english": "I will be loved",
+    "karbi": "Nephan aning dokji",
+    "assamese": "",
+    "intent": "Karbi Lamtasam Passive Paradigm",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "ver_1227",
+    "english": "She is loved",
+    "karbi": "Laphan aning dok",
+    "assamese": "",
+    "intent": "Karbi Lamtasam Passive Paradigm",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "ver_1228",
+    "english": "She is being loved",
+    "karbi": "Laphan aning dokbom",
+    "assamese": "",
+    "intent": "Karbi Lamtasam Passive Paradigm",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "ver_1229",
+    "english": "She was loved",
+    "karbi": "Laphan aning doklo",
+    "assamese": "",
+    "intent": "Karbi Lamtasam Passive Paradigm",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "ver_1230",
+    "english": "She was being loved",
+    "karbi": "Laphan aning dokbomlo",
+    "assamese": "",
+    "intent": "Karbi Lamtasam Passive Paradigm",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "ver_1231",
+    "english": "She will be loved",
+    "karbi": "Laphan aning dokji",
+    "assamese": "",
+    "intent": "Karbi Lamtasam Passive Paradigm",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "ver_1232",
+    "english": "We do not drink water.",
+    "karbi": "Netum lang junje.",
+    "assamese": "",
+    "intent": "Negative Statement",
+    "source": "verified_lamtasam_negation"
+  },
+  {
+    "id": "ver_1233",
+    "english": "We do not play football.",
+    "karbi": "Netum football pathuthe.",
+    "assamese": "",
+    "intent": "Negative Statement",
+    "source": "verified_lamtasam_negation"
+  },
+  {
+    "id": "ver_1234",
+    "english": "We do not eat rice.",
+    "karbi": "Netum an choche.",
+    "assamese": "",
+    "intent": "Negative Statement",
+    "source": "verified_lamtasam_negation"
+  },
+  {
+    "id": "ver_1235",
+    "english": "You do not work.",
+    "karbi": "Nang kam klemkle.",
+    "assamese": "",
+    "intent": "Negative Statement",
+    "source": "verified_lamtasam_negation"
+  },
+  {
+    "id": "ver_1236",
+    "english": "Do not play football!",
+    "karbi": "Football pathu ri.",
+    "assamese": "",
+    "intent": "Prohibitive Imperative",
+    "source": "verified_lamtasam_negation"
+  },
+  {
+    "id": "ver_1237",
+    "english": "Do not eat rice!",
+    "karbi": "An cho ri.",
+    "assamese": "",
+    "intent": "Prohibitive Imperative",
+    "source": "verified_lamtasam_negation"
   }
 ]

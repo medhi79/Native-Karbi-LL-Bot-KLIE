@@ -21,7 +21,7 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
     private val stopWords = setOf(
         "did","do","does","not","no","to","at","in","on","inside","from","for","of",
         "the","a","an","am","is","are","was","were","has","had","will","please",
-        "can","must","should","by","with"
+        "can","must","should","by","with","some","under"
     )
 
     private val numberWords = mapOf(
@@ -74,11 +74,18 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
             tok.endsWith("ed") && tok.length > 3 && tok !in stopWords &&
                 repo.findTier1VerbByEnglish(lemmatize(tok)) != null
         }
+        val hasPastBe = "was" in rawTokens || "were" in rawTokens
+        val hasAnyBe = hasPastBe || "am" in rawTokens || "is" in rawTokens || "are" in rawTokens || "be" in rawTokens
+        val hasIng = rawTokens.any { it.endsWith("ing") }
+        val isPassive = hasAnyBe && (hasRegularPastEd || rawTokens.any { it in tables.irregPast.keys })
         val aspect = when {
-            "did" in rawTokens || "was" in rawTokens || "were" in rawTokens ||
+            hasPastBe && hasIng -> Aspect.PAST_CONTINUOUS
+            "will" in rawTokens || "shall" in rawTokens -> Aspect.FUTURE
+            isPassive && !hasPastBe && hasIng -> Aspect.PROGRESSIVE
+            isPassive && !hasPastBe -> Aspect.SIMPLE
+            "did" in rawTokens || hasPastBe ||
                 rawTokens.any { it in tables.irregPast.keys } || hasRegularPastEd -> Aspect.COMPLETED_PAST
-            "will" in rawTokens -> Aspect.FUTURE
-            rawTokens.any { it.endsWith("ing") } -> Aspect.PROGRESSIVE
+            hasIng -> Aspect.PROGRESSIVE
             else -> Aspect.SIMPLE
         }
 
@@ -91,6 +98,8 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
         var fromLoc: String? = null
         var forBen: String? = null
         var forBenPoss: String? = null
+        var spatialLoc: String? = null
+        var locPostposition: String? = null
 
         for (i in 0 until mapped.size - 1) {
             if (rawTokens[i] in setOf("by", "with") && instrument == null) {
@@ -98,6 +107,17 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
                 if (rest.isNotEmpty()) {
                     val bi = if (rest.size > 1) "${rest[0]} ${rest[1]}" else null
                     instrument = if (bi != null && repo.hasEnglishKey(bi)) bi else rest[0]
+                }
+            }
+            if (rawTokens[i] in setOf("on", "under", "inside") && spatialLoc == null) {
+                val rest = mapped.drop(i + 1).filter { it !in setOf("a","an","the") }
+                if (rest.isNotEmpty()) {
+                    spatialLoc = rest[0]
+                    locPostposition = when (rawTokens[i]) {
+                        "on" -> "athak"
+                        "under" -> "arum"
+                        else -> "arlo"
+                    }
                 }
             }
             if (rawTokens[i] == "from" && fromLoc == null) {
@@ -152,7 +172,7 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
                 val t = mapped[i]
                 if (t in possessives && subjPossessive == null) {
                     subjPossessive = t
-                } else if (t !in stopWords && t != whWord && t != timeAdverb && subjNoun == null) {
+                } else if (t !in stopWords && t != whWord && t != timeAdverb && t != spatialLoc && subjNoun == null) {
                     val bi = if (i + 1 < bnd) "$t ${mapped[i + 1]}" else null
                     if (bi != null && repo.hasEnglishKey(bi)) {
                         subjNoun = bi
@@ -165,12 +185,16 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
             }
         }
 
-        val location = mapped.firstOrNull { it in places && it != subjNoun }
+        val location = spatialLoc ?: mapped.firstOrNull { it in places && it != subjNoun }
         val hasCopula = rawTokens.any { it in setOf("am", "is", "are", "was", "were") }
         val hasLocTarget = whWord == "where" || location != null || timeAdverb in setOf("here", "there", "outside")
         if (mainVerb == null && predicateAdj == null && hasCopula && hasLocTarget && (subjPronoun != null || subjNoun != null)) {
             mainVerb = "stay"
         }
+        val isPolite = "please" in rawTokens
+        val finalMood = if (mood == Mood.STATEMENT && mainVerb != null && subjPronoun == null && subjNoun == null &&
+            (isPolite || verbIdx == 0)
+        ) Mood.IMPERATIVE else mood
         if (mainVerb == "rain" && subjPronoun == null && subjNoun == null) {
             subjNoun = "rain"
         }
@@ -209,7 +233,7 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
             rawText = rawText,
             detectedLanguage = detectedLang,
             parserLayer = "Layer1-OfflineClassical",
-            mood = mood,
+            mood = finalMood,
             polarity = polarity,
             aspect = aspect,
             modal = modal,
@@ -232,6 +256,9 @@ class EnglishAnalyzer(private val repo: KarbiRepository) {
             mainVerb = mainVerb,
             predicateAdj = predicateAdj,
             degreeModifier = degree,
+            isPassive = isPassive,
+            locPostposition = locPostposition,
+            isPolite = isPolite,
             tokens = mapped
         )
     }

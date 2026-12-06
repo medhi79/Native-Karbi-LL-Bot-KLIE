@@ -890,7 +890,7 @@
     "assamese": "",
     "pos": "VERB",
     "transitivity": "NONE",
-    "negForm": "junde",
+    "negForm": "junje",
     "semanticTags": [
       "lamtasam_verbs"
     ],
@@ -925,11 +925,11 @@
   {
     "id": "lex_0073",
     "english": "work",
-    "karbi": "klem",
+    "karbi": "kam klem",
     "assamese": "",
     "pos": "VERB",
     "transitivity": "NONE",
-    "negForm": "klemkle",
+    "negForm": "kam klemkle",
     "semanticTags": [
       "lamtasam_verbs"
     ],
@@ -1046,7 +1046,7 @@
     "assamese": "",
     "pos": "VERB",
     "transitivity": "NONE",
-    "negForm": "pathuri",
+    "negForm": "pathuthe",
     "semanticTags": [
       "lamtasam_verbs"
     ],
@@ -20718,6 +20718,58 @@
     "negForm": "",
     "semanticTags": [
       "verified_adverbs_pdf"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1595",
+    "english": "table",
+    "karbi": "tebul",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "lamtasam_p100"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1596",
+    "english": "football",
+    "karbi": "football",
+    "assamese": "",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "lamtasam_p109"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1597",
+    "english": "under",
+    "karbi": "arum",
+    "assamese": "",
+    "pos": "POSTP",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "lamtasam_p100"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1598",
+    "english": "on",
+    "karbi": "athak",
+    "assamese": "",
+    "pos": "POSTP",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "lamtasam_p100"
     ],
     "tier": 1
   }

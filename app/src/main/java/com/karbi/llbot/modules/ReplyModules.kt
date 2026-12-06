@@ -137,7 +137,17 @@ class GrammarComposerModule(private val repo: KarbiRepository) : ReplyModule {
             }
         }
 
-        if (frame.mainVerb == null && frame.predicateAdj == null) return null
+        if (frame.mainVerb == null && frame.predicateAdj == null) {
+            if (frame.location != null && frame.locPostposition != null && frame.subjectNoun == null && frame.subjectPronoun == null) {
+                val locE = repo.findTier1ByEnglish(frame.location) ?: return null
+                val phrase = "${locE.karbi.replaceFirstChar { it.uppercase() }} ${frame.locPostposition}."
+                return BotCandidate(
+                    name, phrase, frame.rawText, 0.88f,
+                    ModuleTrace(name, 0.88f, listOf(frame.parserLayer, "Postposition (${frame.locPostposition})"), listOf("${locE.english} -> ${locE.karbi}"))
+                )
+            }
+            return null
+        }
 
         val verbEntry = frame.mainVerb?.let { repo.findTier1VerbByEnglish(it) ?: repo.findTier1ByEnglish(it) }
         val adjEntry = frame.predicateAdj?.let { repo.findTier1AdjByEnglish(it) ?: repo.findTier1ByEnglish(it) }
@@ -175,17 +185,27 @@ class GrammarComposerModule(private val repo: KarbiRepository) : ReplyModule {
         val rules = mutableListOf(frame.parserLayer, "SOV Word Order")
         val roots = mutableListOf<String>()
 
+        val passivePronounMap = mapOf(
+            "i" to "Nephan", "you" to "Nangphan", "he" to "Laphan",
+            "she" to "Laphan", "we" to "Netum aphan", "they" to "Alangtum aphan"
+        )
         if (subjNounEntry != null) {
             val pref = frame.subjectPossessive?.let { possPrefixMap[it] } ?: ""
             parts += formatPossessive(pref, subjNounEntry.karbi)
+            if (frame.isPassive) { parts += "aphan"; rules += "Passive Patient (aphan)" }
             if (pref.isNotEmpty()) rules += "Subject Possessive ($pref)"
             roots += "${subjNounEntry.english} -> ${subjNounEntry.karbi}"
         } else if (frame.mood != Mood.IMPERATIVE) {
             val isInclusiveWe = frame.subjectPronoun == "we" &&
                 (frame.mood == Mood.WH_QUESTION || frame.mood == Mood.YES_NO_QUESTION)
-            val sk = if (isInclusiveWe) "Itum" else pronounMap[frame.subjectPronoun ?: "i"] ?: "Ne"
+            val sk = when {
+                frame.isPassive -> passivePronounMap[frame.subjectPronoun ?: "i"] ?: "Nephan"
+                isInclusiveWe -> "Itum"
+                else -> pronounMap[frame.subjectPronoun ?: "i"] ?: "Ne"
+            }
             parts += sk; roots += sk
-            if (isInclusiveWe) rules += "Inclusive We (Itum)"
+            if (frame.isPassive) rules += "Passive Patient ($sk)"
+            else if (isInclusiveWe) rules += "Inclusive We (Itum)"
         }
 
         frame.timeAdverb?.let { adv ->
@@ -220,8 +240,14 @@ class GrammarComposerModule(private val repo: KarbiRepository) : ReplyModule {
         }
         if (locEntry != null && locEntry.english != frame.fromLocation) {
             parts += locEntry.karbi
-            if (frame.isInsideLocation) { parts += "arlo"; rules += "Locative Inside (arlo)" }
-            else if (frame.hasStaticLocPrep && (verbEntry == null || verbEntry.english !in setOf("go", "come"))) { parts += "along"; rules += "Static Locative (along)" }
+            if (frame.locPostposition != null) {
+                parts += frame.locPostposition
+                rules += "Spatial Postposition (${frame.locPostposition})"
+            } else if (frame.isInsideLocation) {
+                parts += "arlo"; rules += "Locative Inside (arlo)"
+            } else if (frame.hasStaticLocPrep && (verbEntry == null || verbEntry.english !in setOf("go", "come"))) {
+                parts += "along"; rules += "Static Locative (along)"
+            }
             roots += "${locEntry.english} -> ${locEntry.karbi}"
         }
         if (objEntry != null) {
@@ -270,9 +296,12 @@ class GrammarComposerModule(private val repo: KarbiRepository) : ReplyModule {
                         parts += vRoot
                         when (frame.aspect) {
                             Aspect.COMPLETED_PAST -> { parts += "lo"; rules += "Completed (-lo)" }
+                            Aspect.PAST_CONTINUOUS -> { parts += "bomlo"; rules += "Past Continuous (-bomlo)" }
                             Aspect.PROGRESSIVE -> { parts += "bom"; rules += "Progressive (-bom)" }
                             Aspect.FUTURE -> { parts += "ji"; rules += "Future (-ji)" }
-                            Aspect.SIMPLE -> Unit
+                            Aspect.SIMPLE -> if (frame.mood == Mood.IMPERATIVE && frame.isPolite) {
+                                parts += "tha"; rules += "Polite Imperative (tha)"
+                            }
                         }
                     }
                 }
@@ -285,7 +314,7 @@ class GrammarComposerModule(private val repo: KarbiRepository) : ReplyModule {
         }
 
         val sentence = buildString {
-            append(parts.joinToString(" "))
+            append(parts.joinToString(" ").replaceFirstChar { it.uppercase() })
             when (frame.mood) {
                 Mood.YES_NO_QUESTION -> { append(" ma?"); rules += "Yes/No Question (ma?)" }
                 Mood.WH_QUESTION -> append("?")

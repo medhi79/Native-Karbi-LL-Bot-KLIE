@@ -4,7 +4,7 @@ enum class PartOfSpeech { NOUN, VERB, ADJ, PRON, ADV, POSTP, UNKNOWN }
 enum class Transitivity { TRANSITIVE, INTRANSITIVE, NONE }
 enum class Mood { STATEMENT, YES_NO_QUESTION, WH_QUESTION, IMPERATIVE }
 enum class Polarity { POSITIVE, NEGATIVE }
-enum class Aspect { SIMPLE, COMPLETED_PAST, PROGRESSIVE, FUTURE }
+enum class Aspect { SIMPLE, COMPLETED_PAST, PAST_CONTINUOUS, PROGRESSIVE, FUTURE }
 enum class ModalType { NONE, CAN, MUST }
 enum class InputLanguage { ENGLISH, KARBI, MIXED, UNKNOWN }
 enum class LanguageMode { AUTO, KARBI_FIRST, ENGLISH_PROMPT }
@@ -91,6 +91,9 @@ data class MeaningFrame(
     val mainVerb: String? = null,
     val predicateAdj: String? = null,
     val degreeModifier: String? = null,
+    val isPassive: Boolean = false,
+    val locPostposition: String? = null,
+    val isPolite: Boolean = false,
     val tokens: List<String> = emptyList()
 )
 
