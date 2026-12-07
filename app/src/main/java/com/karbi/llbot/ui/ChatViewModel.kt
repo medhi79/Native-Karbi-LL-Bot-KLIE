@@ -20,6 +20,8 @@ import com.karbi.llbot.understanding.EnglishAnalyzer
 import com.karbi.llbot.understanding.HybridLlmFrameParser
 import com.karbi.llbot.understanding.InputLanguageDetector
 import com.karbi.llbot.voice.VoiceBridge
+import com.karbi.llbot.voice.VoiceDownloadState
+import com.karbi.llbot.voice.VoiceModelManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,6 +35,8 @@ data class ChatUiState(
     val messages: List<ChatMessage> = emptyList(),
     val languageMode: LanguageMode = LanguageMode.AUTO,
     val voiceEnabled: Boolean = false,
+    val speechSpeed: Float = 0.95f,
+    val isMaleVoice: Boolean = false,
     val isDarkMode: Boolean = false,
     val appTheme: AppTheme = AppTheme.KARBI_HILLS,
     val hybridSmartEnglishEnabled: Boolean = false,
@@ -61,6 +65,9 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         )
     )
     private val voice = VoiceBridge(application)
+    private val voiceManager = VoiceModelManager(application)
+    val paradeeState: StateFlow<VoiceDownloadState> = voiceManager.paradeeState
+    val mmsAsmState: StateFlow<VoiceDownloadState> = voiceManager.mmsAsmState
     private val onnxManager = OnnxModelManager(application)
     val onnxState: StateFlow<OnnxDownloadState> = onnxManager.state
     private val indicSidecar = IndicSidecarClient(application, repo, onnxManager)
@@ -83,10 +90,17 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 SideLanguage.valueOf(prefs.getString("side_language", SideLanguage.OFF.name) ?: SideLanguage.OFF.name)
             }.getOrDefault(SideLanguage.OFF),
             indicTransUrl = prefs.getString("indictrans_url", "https://medhi79-klie-indictrans2.hf.space/translate") ?: "https://medhi79-klie-indictrans2.hf.space/translate",
-            sideOfflineOnly = prefs.getBoolean("side_offline_only", false)
+            sideOfflineOnly = prefs.getBoolean("side_offline_only", false),
+            speechSpeed = prefs.getFloat("speech_speed", 0.95f),
+            isMaleVoice = prefs.getBoolean("is_male_voice", false)
         )
     )
     val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
+
+    init {
+        voice.speechSpeed = _uiState.value.speechSpeed
+        voice.isMaleVoice = _uiState.value.isMaleVoice
+    }
 
     private fun welcomeMessage(): ChatMessage = ChatMessage(
         id = "welcome",
@@ -294,7 +308,44 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(languageMode = next) }
     }
 
+    fun setSpeechSpeed(speed: Float) {
+        val clamped = speed.coerceIn(0.5f, 2.0f)
+        voice.speechSpeed = clamped
+        prefs.edit().putFloat("speech_speed", clamped).apply()
+        _uiState.update { it.copy(speechSpeed = clamped) }
+    }
+
+    fun setVoiceGender(isMale: Boolean) {
+        voice.isMaleVoice = isMale
+        prefs.edit().putBoolean("is_male_voice", isMale).apply()
+        _uiState.update { it.copy(isMaleVoice = isMale) }
+    }
+
     fun toggleVoice() = _uiState.update { it.copy(voiceEnabled = !it.voiceEnabled) }
+
+    fun downloadParadeeVoice() {
+        viewModelScope.launch {
+            voiceManager.downloadParadee()
+            voice.reloadParadee()
+        }
+    }
+
+    fun deleteParadeeVoice() {
+        voice.unloadParadee()
+        voiceManager.deleteParadee()
+    }
+
+    fun downloadMmsAsmVoice() {
+        viewModelScope.launch {
+            voiceManager.downloadMmsAsm()
+            voice.reloadMmsAsm()
+        }
+    }
+
+    fun deleteMmsAsmVoice() {
+        voice.unloadMmsAsm()
+        voiceManager.deleteMmsAsm()
+    }
 
     fun downloadOnnxModel() {
         viewModelScope.launch {

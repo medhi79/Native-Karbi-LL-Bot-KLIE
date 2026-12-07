@@ -7,6 +7,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.media.PlaybackParams
 import android.speech.tts.TextToSpeech
 import org.json.JSONObject
 import java.io.File
@@ -19,9 +20,9 @@ import kotlin.math.roundToInt
 
 /**
  * Offline Voice Layer for Native Karbi LL-Bot (KLIE).
- * Primary: Paradee-8M v1.3 (int8 ONNX, 24 kHz) using a deterministic Karbi -> IPA
- * phonemizer with the Hindi voice (hf_alpha) for natural Hills Karbi phonetics.
- * Fallback: Built-in Android TextToSpeech if ONNX assets are unavailable.
+ * - Karbi / English: Optional post-install Paradee-8M v1.3 (8.5 MB, Apache 2.0) or Android TTS.
+ * - Assamese: Optional post-install Meta MMS-TTS asm INT8 ONNX (~38 MB, CC-BY-NC 4.0),
+ *   else Android as-IN, else Assamese-phonology adaptation via hi-IN (never bn-IN).
  */
 class VoiceBridge(context: Context) {
     private val appContext = context.applicationContext
@@ -31,8 +32,19 @@ class VoiceBridge(context: Context) {
     private var ortSession: OrtSession? = null
     private var vocab: Map<String, Long> = emptyMap()
     private var sampleRate: Int = 24000
-    private var karbiVoiceIndex: Long = 4L // hf_alpha (Hindi Female in Paradee v1.3)
+    private var karbiFemaleIndex: Long = 4L // hf_alpha
+    private var karbiMaleIndex: Long = 5L // hm_omega
     @Volatile private var paradeeReady = false
+    @Volatile var speechSpeed: Float = 0.95f
+    @Volatile var isMaleVoice: Boolean = false
+
+    // Optional Meta MMS-TTS Assamese ONNX
+    private var mmsSession: OrtSession? = null
+    private var mmsVocab: Map<String, Long> = emptyMap()
+    private var mmsSampleRate: Int = 16000
+    private var mmsAddBlank: Boolean = true
+    private var mmsPadId: Long = 0L
+    @Volatile private var mmsAsmReady = false
 
     private var activeTrack: AudioTrack? = null
     private var fallbackTts: TextToSpeech? = null
@@ -48,16 +60,70 @@ class VoiceBridge(context: Context) {
                 fallbackReady = true
             }
         }
-        executor.execute { initParadee() }
+        executor.execute {
+            initParadee()
+            initMmsAsm()
+        }
+    }
+
+    fun reloadParadee() {
+        executor.execute {
+            unloadParadeeInternal()
+            initParadee()
+        }
+    }
+
+    fun unloadParadee() {
+        executor.execute { unloadParadeeInternal() }
+    }
+
+    fun reloadMmsAsm() {
+        executor.execute {
+            unloadMmsAsmInternal()
+            initMmsAsm()
+        }
+    }
+
+    fun unloadMmsAsm() {
+        executor.execute { unloadMmsAsmInternal() }
+    }
+
+    private fun unloadParadeeInternal() {
+        paradeeReady = false
+        runCatching { ortSession?.close() }
+        ortSession = null
+    }
+
+    private fun unloadMmsAsmInternal() {
+        mmsAsmReady = false
+        runCatching { mmsSession?.close() }
+        mmsSession = null
     }
 
     private fun initParadee() {
         runCatching {
-            val configText = appContext.assets.open("paradee/config.json")
-                .bufferedReader()
-                .use { it.readText() }
-            val cfg = JSONObject(configText)
+            val dlDir = File(appContext.filesDir, "paradee")
+            val dlOnnx = File(dlDir, "paradee_int8.onnx")
+            val dlCfg = File(dlDir, "config.json")
 
+            val configText: String
+            val modelFile: File
+            if (dlOnnx.exists() && dlOnnx.length() > 100_000L && dlCfg.exists()) {
+                configText = dlCfg.readText(Charsets.UTF_8)
+                modelFile = dlOnnx
+            } else {
+                configText = appContext.assets.open("paradee/config.json")
+                    .bufferedReader()
+                    .use { it.readText() }
+                modelFile = File(appContext.filesDir, "paradee_int8.onnx")
+                if (!modelFile.exists() || modelFile.length() < 100_000L) {
+                    appContext.assets.open("paradee/paradee_int8.onnx").use { input ->
+                        modelFile.outputStream().use { output -> input.copyTo(output) }
+                    }
+                }
+            }
+
+            val cfg = JSONObject(configText)
             sampleRate = cfg.optInt("sample_rate", 24000)
 
             val vocabObj = cfg.optJSONObject("vocab")
@@ -75,27 +141,55 @@ class VoiceBridge(context: Context) {
             val voicesArr = cfg.optJSONArray("voices")
             if (voicesArr != null) {
                 for (i in 0 until voicesArr.length()) {
-                    if (voicesArr.optString(i) == "hf_alpha") {
-                        karbiVoiceIndex = i.toLong()
-                        break
+                    when (voicesArr.optString(i)) {
+                        "hf_alpha" -> karbiFemaleIndex = i.toLong()
+                        "hm_omega" -> karbiMaleIndex = i.toLong()
                     }
                 }
             }
 
-            val modelFile = File(appContext.filesDir, "paradee_int8.onnx")
-            if (!modelFile.exists() || modelFile.length() < 100_000L) {
-                appContext.assets.open("paradee/paradee_int8.onnx").use { input ->
-                    modelFile.outputStream().use { output -> input.copyTo(output) }
-                }
-            }
-
-            val env = OrtEnvironment.getEnvironment()
+            val env = ortEnv ?: OrtEnvironment.getEnvironment().also { ortEnv = it }
             val opts = OrtSession.SessionOptions()
             opts.setIntraOpNumThreads(2)
             try {
-                ortEnv = env
                 ortSession = env.createSession(modelFile.absolutePath, opts)
                 paradeeReady = vocab.isNotEmpty()
+            } finally {
+                opts.close()
+            }
+        }
+    }
+
+    private fun initMmsAsm() {
+        runCatching {
+            val dir = File(appContext.filesDir, "mms_asm")
+            val onnxFile = File(dir, "mms_tts_asm_int8.onnx")
+            val vocabFile = File(dir, "vocab.json")
+            if (!onnxFile.exists() || onnxFile.length() < 100_000L || !vocabFile.exists()) return
+
+            val metaFile = File(dir, "tts_meta.json")
+            if (metaFile.exists()) {
+                val meta = JSONObject(metaFile.readText(Charsets.UTF_8))
+                mmsSampleRate = meta.optInt("sampling_rate", 16000)
+                mmsAddBlank = meta.optBoolean("add_blank", true)
+                mmsPadId = meta.optLong("pad_token_id", 0L)
+            }
+
+            val vObj = JSONObject(vocabFile.readText(Charsets.UTF_8))
+            val map = HashMap<String, Long>(vObj.length())
+            val keys = vObj.keys()
+            while (keys.hasNext()) {
+                val k = keys.next()
+                map[k] = vObj.getLong(k)
+            }
+            mmsVocab = map
+
+            val env = ortEnv ?: OrtEnvironment.getEnvironment().also { ortEnv = it }
+            val opts = OrtSession.SessionOptions()
+            opts.setIntraOpNumThreads(2)
+            try {
+                mmsSession = env.createSession(onnxFile.absolutePath, opts)
+                mmsAsmReady = mmsVocab.isNotEmpty()
             } finally {
                 opts.close()
             }
@@ -109,6 +203,8 @@ class VoiceBridge(context: Context) {
             if (paradeeReady && speakWithParadee(clean)) return@execute
             if (fallbackReady) {
                 fallbackTts?.setLanguage(Locale("en", "IN"))
+                fallbackTts?.setSpeechRate(speechSpeed)
+                fallbackTts?.setPitch(if (isMaleVoice) 0.88f else 1.08f)
                 fallbackTts?.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "karbi_llbot_tts")
             }
         }
@@ -118,15 +214,33 @@ class VoiceBridge(context: Context) {
         val clean = text.trim()
         if (clean.isEmpty()) return
         executor.execute {
+            val label = langLabel ?: ""
+            if ("asm_Beng" in label) {
+                if (mmsAsmReady && speakWithMmsAsm(clean)) return@execute
+                if (!fallbackReady) return@execute
+                val tts = fallbackTts ?: return@execute
+                val asRes = tts.setLanguage(Locale("as", "IN"))
+                if (asRes != TextToSpeech.LANG_MISSING_DATA && asRes != TextToSpeech.LANG_NOT_SUPPORTED) {
+                    tts.setSpeechRate(speechSpeed)
+            tts.setPitch(if (isMaleVoice) 0.88f else 1.08f)
+            tts.setSpeechRate(speechSpeed)
+            tts.setPitch(if (isMaleVoice) 0.88f else 1.08f)
+                    tts.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "indic_sidecar_tts")
+                } else {
+                    tts.setLanguage(Locale("hi", "IN"))
+                    tts.setSpeechRate(speechSpeed)
+            tts.setPitch(if (isMaleVoice) 0.88f else 1.08f)
+                    tts.speak(assameseToPhoneticDevanagari(clean), TextToSpeech.QUEUE_FLUSH, null, "indic_sidecar_tts")
+                }
+                return@execute
+            }
             if (!fallbackReady) return@execute
             val tts = fallbackTts ?: return@execute
-            val label = langLabel ?: ""
             val candidates = when {
-                "asm_Beng" in label -> listOf(Locale("as", "IN"), Locale("bn", "IN"))
                 "brx_Deva" in label -> listOf(Locale("brx", "IN"), Locale("hi", "IN"))
                 "hin_Deva" in label -> listOf(Locale("hi", "IN"))
                 "ben_Beng" in label -> listOf(Locale("bn", "IN"))
-                "mni_Mtei" in label -> listOf(Locale("mni", "IN"), Locale("bn", "IN"))
+                "mni_Mtei" in label -> listOf(Locale("mni", "IN"), Locale("hi", "IN"))
                 "npi_Deva" in label -> listOf(Locale("ne", "NP"), Locale("hi", "IN"))
                 "san_Deva" in label -> listOf(Locale("sa", "IN"), Locale("hi", "IN"))
                 "mar_Deva" in label -> listOf(Locale("mr", "IN"), Locale("hi", "IN"))
@@ -139,8 +253,78 @@ class VoiceBridge(context: Context) {
                     break
                 }
             }
+            tts.setSpeechRate(speechSpeed)
+            tts.setPitch(if (isMaleVoice) 0.88f else 1.08f)
             tts.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "indic_sidecar_tts")
         }
+    }
+
+    private fun speakWithMmsAsm(text: String): Boolean {
+        val env = ortEnv ?: return false
+        val session = mmsSession ?: return false
+        val norm = Normalizer.normalize(text.trim(), Normalizer.Form.NFC)
+        val rawIds = ArrayList<Long>(norm.length)
+        for (ch in norm) {
+            val s = ch.toString()
+            val id = mmsVocab[s] ?: mmsVocab[" "] ?: continue
+            rawIds.add(id)
+        }
+        if (rawIds.isEmpty()) return false
+
+        val finalIds = if (mmsAddBlank) {
+            LongArray(rawIds.size * 2 + 1) { idx ->
+                if (idx % 2 == 0) mmsPadId else rawIds[idx / 2]
+            }
+        } else {
+            rawIds.toLongArray()
+        }
+        val mask = LongArray(finalIds.size) { 1L }
+
+        var idsTensor: OnnxTensor? = null
+        var maskTensor: OnnxTensor? = null
+        var result: OrtSession.Result? = null
+        return try {
+            idsTensor = OnnxTensor.createTensor(env, LongBuffer.wrap(finalIds), longArrayOf(1L, finalIds.size.toLong()))
+            maskTensor = OnnxTensor.createTensor(env, LongBuffer.wrap(mask), longArrayOf(1L, mask.size.toLong()))
+            result = session.run(mapOf("input_ids" to idsTensor, "attention_mask" to maskTensor))
+            val raw = result.get(0).value
+            val samples: FloatArray = when (raw) {
+                is FloatArray -> raw
+                is Array<*> -> (raw.firstOrNull() as? FloatArray) ?: FloatArray(0)
+                else -> FloatArray(0)
+            }
+            if (samples.isEmpty()) false else {
+                playPcm(samples, mmsSampleRate, applyPlaybackSpeed = true)
+                true
+            }
+        } catch (_: Throwable) {
+            false
+        } finally {
+            runCatching { result?.close() }
+            runCatching { idsTensor?.close() }
+            runCatching { maskTensor?.close() }
+        }
+    }
+
+    private fun assameseToPhoneticDevanagari(text: String): String {
+        val sb = StringBuilder(text.length)
+        for (ch in text) {
+            when (ch) {
+                '\u0985' -> sb.append('\u0913')
+                '\u099A', '\u099B' -> sb.append('\u0938')
+                '\u099C', '\u099D', '\u09AF' -> sb.append("\u091C\u093C")
+                '\u09B6', '\u09B7', '\u09B8' -> sb.append("\u0916\u093C")
+                '\u09F0' -> sb.append('\u0930')
+                '\u09F1' -> sb.append('\u0935')
+                '\u09DF' -> sb.append('\u092F')
+                '\u09DC' -> sb.append("\u0921\u093C")
+                '\u09DD' -> sb.append("\u0922\u093C")
+                in '\u0981'..'\u09E3' -> sb.append((ch.code - 0x80).toChar())
+                in '\u09E6'..'\u09EF' -> sb.append((ch.code - 0x80).toChar())
+                else -> sb.append(ch)
+            }
+        }
+        return sb.toString()
     }
 
     private fun speakWithParadee(text: String): Boolean {
@@ -161,12 +345,12 @@ class VoiceBridge(context: Context) {
             )
             speedTensor = OnnxTensor.createTensor(
                 env,
-                FloatBuffer.wrap(floatArrayOf(0.95f)),
+                FloatBuffer.wrap(floatArrayOf(speechSpeed)),
                 longArrayOf(1L)
             )
             voiceTensor = OnnxTensor.createTensor(
                 env,
-                LongBuffer.wrap(longArrayOf(karbiVoiceIndex)),
+                LongBuffer.wrap(longArrayOf(if (isMaleVoice) karbiMaleIndex else karbiFemaleIndex)),
                 longArrayOf(1L)
             )
             val inputs = mapOf(
@@ -184,7 +368,7 @@ class VoiceBridge(context: Context) {
             if (samples.isEmpty()) {
                 false
             } else {
-                playPcm(samples)
+                playPcm(samples, sampleRate, applyPlaybackSpeed = false)
                 true
             }
         } catch (_: Throwable) {
@@ -197,11 +381,6 @@ class VoiceBridge(context: Context) {
         }
     }
 
-    /**
-     * Deterministic Hills Karbi -> Kokoro IPA phoneme converter.
-     * Maps aspirated stops (ph/th/kh), velar nasal (ng), affricate (ch),
-     * glottal apostrophe, and pure Karbi vowels into Kokoro's vocab IDs.
-     */
     private fun karbiTextToPhonemeIds(text: String): LongArray {
         val stripped = Normalizer.normalize(text.lowercase(Locale.ROOT), Normalizer.Form.NFD)
             .replace(Regex("""\p{InCombiningDiacriticalMarks}+"""), "")
@@ -259,14 +438,14 @@ class VoiceBridge(context: Context) {
         return ids.toLongArray()
     }
 
-    private fun playPcm(samples: FloatArray) {
+    private fun playPcm(samples: FloatArray, rateHz: Int, applyPlaybackSpeed: Boolean = false) {
         stopActiveTrack()
         val pcm = ShortArray(samples.size) { idx ->
             val clamped = samples[idx].coerceIn(-1f, 1f)
             (clamped * 32767f).roundToInt().toShort()
         }
         val minBuf = AudioTrack.getMinBufferSize(
-            sampleRate,
+            rateHz,
             AudioFormat.CHANNEL_OUT_MONO,
             AudioFormat.ENCODING_PCM_16BIT
         )
@@ -281,7 +460,7 @@ class VoiceBridge(context: Context) {
             .setAudioFormat(
                 AudioFormat.Builder()
                     .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setSampleRate(sampleRate)
+                    .setSampleRate(rateHz)
                     .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                     .build()
             )
@@ -290,6 +469,14 @@ class VoiceBridge(context: Context) {
             .build()
 
         track.write(pcm, 0, pcm.size)
+        if (applyPlaybackSpeed) {
+            runCatching {
+                val targetPitch = if (isMaleVoice) 0.85f else 1.12f
+                track.playbackParams = PlaybackParams()
+                    .setSpeed(speechSpeed.coerceIn(0.5f, 2.0f))
+                    .setPitch(targetPitch)
+            }
+        }
         activeTrack = track
         track.play()
     }
@@ -305,6 +492,7 @@ class VoiceBridge(context: Context) {
     fun shutdown() {
         stopActiveTrack()
         runCatching { ortSession?.close() }
+        runCatching { mmsSession?.close() }
         runCatching { ortEnv?.close() }
         fallbackTts?.stop()
         fallbackTts?.shutdown()

@@ -22,7 +22,15 @@ class IndicSidecarClient(
     private val learnedCache = ConcurrentHashMap<String, String>()
     private val onnxEngine = OnnxIndicEngine(onnxManager.modelDir)
 
+    private val cacheVersionFile = File(context.filesDir, "indic_cache_v2.marker")
+
     init {
+        runCatching {
+            if (!cacheVersionFile.exists()) {
+                if (cacheFile.exists()) cacheFile.delete()
+                cacheVersionFile.writeText("v2")
+            }
+        }
         runCatching {
             if (cacheFile.exists()) {
                 val obj = JSONObject(cacheFile.readText(Charsets.UTF_8))

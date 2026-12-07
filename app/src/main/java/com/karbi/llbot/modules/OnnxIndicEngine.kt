@@ -23,7 +23,6 @@ class OnnxIndicEngine(private val modelDir: File) {
     private var srcVocab: Map<String, Int> = emptyMap()
     private var tgtIdToToken: Array<String> = emptyArray()
     private var spPieces: Map<String, Float> = emptyMap()
-    private var maxPieceLen: Int = 16
 
     private var decoderStartTokenId: Long = 2L
     private var eosTokenId: Long = 2L
@@ -44,7 +43,6 @@ class OnnxIndicEngine(private val modelDir: File) {
                     return false
                 }
 
-                // Read config.json / generation_config.json if present
                 val cfgFile = File(modelDir, "config.json")
                 if (cfgFile.exists()) {
                     val cfg = JSONObject(cfgFile.readText(Charsets.UTF_8))
@@ -52,7 +50,6 @@ class OnnxIndicEngine(private val modelDir: File) {
                     eosTokenId = cfg.optLong("eos_token_id", 2L)
                 }
 
-                // Load dict.SRC.json
                 val srcObj = JSONObject(srcDictFile.readText(Charsets.UTF_8))
                 val sMap = HashMap<String, Int>(srcObj.length())
                 val sKeys = srcObj.keys()
@@ -63,7 +60,6 @@ class OnnxIndicEngine(private val modelDir: File) {
                 srcVocab = sMap
                 unkTokenId = sMap["<unk>"] ?: 3
 
-                // Load dict.TGT.json -> inverse array
                 val tgtObj = JSONObject(tgtDictFile.readText(Charsets.UTF_8))
                 var maxId = 0
                 val tKeys = tgtObj.keys()
@@ -80,10 +76,7 @@ class OnnxIndicEngine(private val modelDir: File) {
                 }
                 tgtIdToToken = inv
 
-                // Parse SentencePiece ModelProto (model.SRC)
-                val parsed = parseSentencePieceModel(spModelFile.readBytes())
-                spPieces = parsed
-                maxPieceLen = (parsed.keys.maxOfOrNull { it.length } ?: 16).coerceAtLeast(1)
+                spPieces = parseSentencePieceModel(spModelFile.readBytes())
 
                 val ortEnv = OrtEnvironment.getEnvironment()
                 val opts = OrtSession.SessionOptions().apply {
@@ -187,16 +180,26 @@ class OnnxIndicEngine(private val modelDir: File) {
         }
     }
 
+    /**
+     * Moses-style pre-tokenization (separating punctuation) + SentencePiece BPE encoding.
+     */
     private fun encodeSource(text: String, tgtLangCode: String): LongArray {
-        val cleaned = Normalizer.normalize(text.trim(), Normalizer.Form.NFKC)
+        val nfkc = Normalizer.normalize(text.trim(), Normalizer.Form.NFKC)
+            .replace("\u2019", "'")
+            .replace("\u2018", "'")
+            .replace("\u201C", "\"")
+            .replace("\u201D", "\"")
+        // Separate punctuation like IndicProcessor/Sacremoses so words don't glue to '.' or '?'
+        val moses = nfkc
+            .replace(Regex("([.,?!;:()\\[\\]\"]|(?<=\\w)'(?=$|\\s))"), " $1 ")
             .replace(Regex("\\s+"), " ")
-        val ids = ArrayList<Long>(64)
+            .trim()
 
-        // IndicTrans2 prefixes: eng_Latn <tgt_lang> <sentencepiece_tokens> </s>
+        val ids = ArrayList<Long>(64)
         ids.add((srcVocab["eng_Latn"] ?: unkTokenId).toLong())
         ids.add((srcVocab[tgtLangCode] ?: unkTokenId).toLong())
 
-        val spTokens = tokenizeSentencePiece(cleaned)
+        val spTokens = tokenizeSentencePieceBpe(moses)
         for (tok in spTokens) {
             ids.add((srcVocab[tok] ?: unkTokenId).toLong())
         }
@@ -204,48 +207,36 @@ class OnnxIndicEngine(private val modelDir: File) {
         return ids.toLongArray()
     }
 
-    private fun tokenizeSentencePiece(text: String): List<String> {
+    /**
+     * SentencePiece BPE greedy merge: starts with '\u2581' + char-split words,
+     * repeatedly merges the adjacent pair (a, b) with the highest score in spPieces.
+     */
+    private fun tokenizeSentencePieceBpe(text: String): List<String> {
         if (text.isEmpty()) return emptyList()
         val normalized = "\u2581" + text.replace(" ", "\u2581")
-        val n = normalized.length
-        val bestScore = FloatArray(n + 1) { Float.NEGATIVE_INFINITY }
-        val bestPrev = IntArray(n + 1) { -1 }
-        bestScore[0] = 0f
-
-        for (i in 0 until n) {
-            if (bestScore[i] == Float.NEGATIVE_INFINITY) continue
-            val limit = minOf(n, i + maxPieceLen)
-            var matched = false
-            for (j in i + 1..limit) {
-                val sub = normalized.substring(i, j)
-                val sc = spPieces[sub]
-                if (sc != null) {
-                    val cand = bestScore[i] + sc
-                    if (cand > bestScore[j]) {
-                        bestScore[j] = cand
-                        bestPrev[j] = i
-                    }
-                    matched = true
-                }
-            }
-            if (!matched) {
-                val cand = bestScore[i] - 100f
-                if (cand > bestScore[i + 1]) {
-                    bestScore[i + 1] = cand
-                    bestPrev[i + 1] = i
-                }
-            }
+        val symbols = ArrayList<String>(normalized.length)
+        for (ch in normalized) {
+            symbols.add(ch.toString())
         }
 
-        val out = ArrayList<String>()
-        var cur = n
-        while (cur > 0) {
-            val prev = bestPrev[cur].takeIf { it >= 0 } ?: (cur - 1)
-            out.add(normalized.substring(prev, cur))
-            cur = prev
+        while (symbols.size > 1) {
+            var bestIdx = -1
+            var bestScore = Float.NEGATIVE_INFINITY
+            var bestMerged = ""
+            for (i in 0 until symbols.size - 1) {
+                val merged = symbols[i] + symbols[i + 1]
+                val sc = spPieces[merged]
+                if (sc != null && sc > bestScore) {
+                    bestScore = sc
+                    bestIdx = i
+                    bestMerged = merged
+                }
+            }
+            if (bestIdx == -1) break
+            symbols[bestIdx] = bestMerged
+            symbols.removeAt(bestIdx + 1)
         }
-        out.reverse()
-        return out
+        return symbols
     }
 
     private fun decodeTargetIds(ids: List<Int>): String {
@@ -267,7 +258,7 @@ class OnnxIndicEngine(private val modelDir: File) {
             "asm_Beng" -> devanagariToBengali(text, isAssamese = true)
             "ben_Beng" -> devanagariToBengali(text, isAssamese = false)
             "tam_Taml" -> devanagariToTamil(text)
-            else -> text // brx_Deva, hin_Deva, npi_Deva, san_Deva, mar_Deva, mni_Mtei
+            else -> text
         }
         return transliterated
             .replace(Regex("\\s+([,?!.;:।])"), "$1")
@@ -281,10 +272,13 @@ class OnnxIndicEngine(private val modelDir: File) {
             val mapped = when (ch) {
                 '\u0930' -> if (isAssamese) '\u09F0' else '\u09B0' // र -> ৰ (As) / র (Bn)
                 '\u0935' -> if (isAssamese) '\u09F1' else '\u09AC' // व -> ৱ (As) / ব (Bn)
+                '\u095C' -> '\u09DC' // ड़ -> ড়
+                '\u095D' -> '\u09DD' // ঢ় -> ঢ়
+                '\u095F' -> '\u09DF' // य़ -> য়
                 in '\u0901'..'\u0963' -> (ch.code + 0x80).toChar()
-                '\u0964' -> '\u0964' // danda ।
-                '\u0965' -> '\u0965' // double danda ॥
-                in '\u0966'..'\u096F' -> (ch.code + 0x80).toChar() // digits
+                '\u0964' -> '\u0964'
+                '\u0965' -> '\u0965'
+                in '\u0966'..'\u096F' -> (ch.code + 0x80).toChar()
                 else -> ch
             }
             sb.append(mapped)
@@ -296,12 +290,10 @@ class OnnxIndicEngine(private val modelDir: File) {
         val sb = StringBuilder(input.length)
         for (ch in input) {
             val mapped: Any = when (ch) {
-                // Vowels
                 '\u0905' -> '\u0B85'; '\u0906' -> '\u0B86'; '\u0907' -> '\u0B87'; '\u0908' -> '\u0B88'
                 '\u0909' -> '\u0B89'; '\u090A' -> '\u0B8A'; '\u090E' -> '\u0B8E'; '\u090F' -> '\u0B8F'
                 '\u0910' -> '\u0B90'; '\u0912' -> '\u0B92'; '\u0913' -> '\u0B93'; '\u0914' -> '\u0B94'
                 '\u0902' -> '\u0B82'; '\u0903' -> '\u0B83'
-                // Consonants (velar, palatal, retroflex, dental, labial)
                 '\u0915', '\u0916', '\u0917', '\u0918' -> '\u0B95'
                 '\u0919' -> '\u0B99'
                 '\u091A', '\u091B', '\u091C', '\u091D' -> '\u0B9A'
@@ -316,7 +308,6 @@ class OnnxIndicEngine(private val modelDir: File) {
                 '\u092F' -> '\u0BAF'; '\u0930' -> '\u0BB0'; '\u0931' -> '\u0BB1'
                 '\u0932' -> '\u0BB2'; '\u0933' -> '\u0BB3'; '\u0934' -> '\u0BB4'; '\u0935' -> '\u0BB5'
                 '\u0936' -> '\u0BB6'; '\u0937' -> '\u0BB7'; '\u0938' -> '\u0BB8'; '\u0939' -> '\u0BB9'
-                // Matras & Virama
                 '\u093E' -> '\u0BBE'; '\u093F' -> '\u0BBF'; '\u0940' -> '\u0BC0'
                 '\u0941' -> '\u0BC1'; '\u0942' -> '\u0BC2'; '\u0946' -> '\u0BC6'
                 '\u0947' -> '\u0BC7'; '\u0948' -> '\u0BC8'; '\u094A' -> '\u0BCA'
@@ -329,10 +320,6 @@ class OnnxIndicEngine(private val modelDir: File) {
         return sb.toString()
     }
 
-    /**
-     * Minimal zero-dependency protobuf wire-format parser for SentencePiece ModelProto:
-     * ModelProto.pieces (field 1, length-delimited) -> SentencePiece { piece = 1 (string), score = 2 (float) }
-     */
     private fun parseSentencePieceModel(bytes: ByteArray): Map<String, Float> {
         val pieces = HashMap<String, Float>(32_000)
         var pos = 0

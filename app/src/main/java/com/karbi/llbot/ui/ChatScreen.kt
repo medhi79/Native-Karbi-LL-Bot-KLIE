@@ -37,17 +37,23 @@ import com.karbi.llbot.model.AppTheme
 import com.karbi.llbot.model.ChatMessage
 import com.karbi.llbot.model.SideLanguage
 import com.karbi.llbot.modules.OnnxDownloadState
+import com.karbi.llbot.voice.VoiceDownloadState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatScreen(viewModel: ChatViewModel) {
     val state by viewModel.uiState.collectAsState()
     val onnxState by viewModel.onnxState.collectAsState()
+    val paradeeState by viewModel.paradeeState.collectAsState()
+    val mmsAsmState by viewModel.mmsAsmState.collectAsState()
     var inputText by remember { mutableStateOf("") }
     var showHybridDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showSideLangDialog by remember { mutableStateOf(false) }
+    var showRemoveOnnxDialog by remember { mutableStateOf(false) }
+    var showRemoveParadeeDialog by remember { mutableStateOf(false) }
+    var showRemoveMmsAsmDialog by remember { mutableStateOf(false) }
     var apiKeyDraft by remember { mutableStateOf(state.geminiApiKey) }
     var indicUrlDraft by remember { mutableStateOf(state.indicTransUrl) }
     var sideOfflineDraft by remember { mutableStateOf(state.sideOfflineOnly) }
@@ -74,6 +80,64 @@ fun ChatScreen(viewModel: ChatViewModel) {
                 viewModel.sendMessage(spoken)
             }
         }
+    }
+
+    if (showRemoveParadeeDialog) {
+        AlertDialog(
+            onDismissRequest = { showRemoveParadeeDialog = false },
+            title = { Text("Remove Paradee-8M Voice?") },
+            text = { Text("This will delete the 8.5 MB Paradee-8M v1.3 offline Karbi/English voice. The app will fall back to Android TTS.") },
+            confirmButton = {
+                TextButton(
+                    onClick = { viewModel.deleteParadeeVoice(); showRemoveParadeeDialog = false },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) { Text("Remove") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRemoveParadeeDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showRemoveMmsAsmDialog) {
+        AlertDialog(
+            onDismissRequest = { showRemoveMmsAsmDialog = false },
+            title = { Text("Remove Assamese MMS-TTS?") },
+            text = { Text("This will delete the 28.3 MB Meta MMS-TTS Assamese neural voice from your device.") },
+            confirmButton = {
+                TextButton(
+                    onClick = { viewModel.deleteMmsAsmVoice(); showRemoveMmsAsmDialog = false },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) { Text("Remove") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRemoveMmsAsmDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showRemoveOnnxDialog) {
+        AlertDialog(
+            onDismissRequest = { showRemoveOnnxDialog = false },
+            title = { Text("Remove Offline ONNX Model?") },
+            text = {
+                Text(
+                    "Warning: This will delete the 219 MB IndicTrans2 offline neural model from your device. You will need to re-download it to translate new sentences offline."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.deleteOnnxModel()
+                        showRemoveOnnxDialog = false
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) { Text("Remove") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRemoveOnnxDialog = false }) { Text("Cancel") }
+            }
+        )
     }
 
     if (showSideLangDialog) {
@@ -167,7 +231,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
-                                TextButton(onClick = { viewModel.deleteOnnxModel() }) {
+                                TextButton(onClick = { showRemoveOnnxDialog = true }) {
                                     Text("Remove (219 MB)")
                                 }
                             }
@@ -191,6 +255,109 @@ fun ChatScreen(viewModel: ChatViewModel) {
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    HorizontalDivider(thickness = 0.5.dp)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Offline Neural Voices (Optional)",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    when (val ps = paradeeState) {
+                        is VoiceDownloadState.NotDownloaded -> Button(
+                            onClick = { viewModel.downloadParadeeVoice() },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Download Karbi Voice (Paradee-8M, 8.5 MB)") }
+                        is VoiceDownloadState.Downloading -> {
+                            Text("Downloading Paradee-8M: ${ps.percent}% (${ps.downloadedMb}/${ps.totalMb} MB)", style = MaterialTheme.typography.bodySmall)
+                            LinearProgressIndicator(progress = { ps.percent / 100f }, modifier = Modifier.fillMaxWidth())
+                        }
+                        is VoiceDownloadState.Extracting -> {
+                            Text("Setting up Paradee-8M...", style = MaterialTheme.typography.bodySmall)
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                        is VoiceDownloadState.Ready -> Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Paradee-8M Voice Ready", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            TextButton(onClick = { showRemoveParadeeDialog = true }) { Text("Remove (8.5 MB)") }
+                        }
+                        is VoiceDownloadState.Error -> {
+                            Text("Paradee error: ${ps.message}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                            Button(onClick = { viewModel.downloadParadeeVoice() }, modifier = Modifier.fillMaxWidth()) { Text("Retry Paradee-8M (8.5 MB)") }
+                        }
+                    }
+                    when (val ms = mmsAsmState) {
+                        is VoiceDownloadState.NotDownloaded -> Button(
+                            onClick = { viewModel.downloadMmsAsmVoice() },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Download Assamese Voice (MMS-TTS, 28.3 MB)") }
+                        is VoiceDownloadState.Downloading -> {
+                            Text("Downloading Assamese MMS-TTS: ${ms.percent}% (${ms.downloadedMb}/${ms.totalMb} MB)", style = MaterialTheme.typography.bodySmall)
+                            LinearProgressIndicator(progress = { ms.percent / 100f }, modifier = Modifier.fillMaxWidth())
+                        }
+                        is VoiceDownloadState.Extracting -> {
+                            Text("Extracting Assamese MMS-TTS...", style = MaterialTheme.typography.bodySmall)
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                        is VoiceDownloadState.Ready -> Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Assamese MMS-TTS Ready", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            TextButton(onClick = { showRemoveMmsAsmDialog = true }) { Text("Remove (28.3 MB)") }
+                        }
+                        is VoiceDownloadState.Error -> {
+                            Text("MMS-TTS error: ${ms.message}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                            Button(onClick = { viewModel.downloadMmsAsmVoice() }, modifier = Modifier.fillMaxWidth()) { Text("Retry Assamese MMS-TTS (28.3 MB)") }
+                        }
+                    }
+                    Text(
+                        "Paradee-8M v1.3 (Apache 2.0) • Meta MMS-TTS asm (CC-BY-NC 4.0)",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Speech Speed",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        listOf(0.75f to "0.75x", 0.95f to "0.95x", 1.15f to "1.15x").forEach { (spd, lbl) ->
+                            FilterChip(
+                                selected = kotlin.math.abs(state.speechSpeed - spd) < 0.05f,
+                                onClick = { viewModel.setSpeechSpeed(spd) },
+                                label = { Text(lbl) }
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Voice Gender (Karbi & Assamese)",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        FilterChip(
+                            selected = !state.isMaleVoice,
+                            onClick = { viewModel.setVoiceGender(false) },
+                            label = { Text("Female") }
+                        )
+                        FilterChip(
+                            selected = state.isMaleVoice,
+                            onClick = { viewModel.setVoiceGender(true) },
+                            label = { Text("Male") }
+                        )
+                    }
                     Spacer(Modifier.height(4.dp))
                     OutlinedTextField(
                         value = indicUrlDraft,
