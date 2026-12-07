@@ -37,6 +37,7 @@ data class ChatUiState(
     val geminiApiKey: String = "",
     val sideLanguage: SideLanguage = SideLanguage.OFF,
     val indicTransUrl: String = "",
+    val sideOfflineOnly: Boolean = false,
     val activeScenario: String = "Free Chat"
 )
 
@@ -77,7 +78,8 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             sideLanguage = runCatching {
                 SideLanguage.valueOf(prefs.getString("side_language", SideLanguage.OFF.name) ?: SideLanguage.OFF.name)
             }.getOrDefault(SideLanguage.OFF),
-            indicTransUrl = prefs.getString("indictrans_url", "") ?: ""
+            indicTransUrl = prefs.getString("indictrans_url", "") ?: "",
+            sideOfflineOnly = prefs.getBoolean("side_offline_only", false)
         )
     )
     val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
@@ -191,7 +193,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             }
             val activeSide = _uiState.value.sideLanguage
             val sideOut = if (activeSide != SideLanguage.OFF && lang != InputLanguage.KARBI) {
-                indicSidecar.translate(trimmed, activeSide, _uiState.value.indicTransUrl)
+                indicSidecar.translate(trimmed, activeSide, _uiState.value.indicTransUrl, _uiState.value.sideOfflineOnly)
             } else {
                 null
             }
@@ -215,6 +217,10 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
     fun speakText(text: String) {
         if (text.isNotBlank()) voice.speakEnglish(text)
+    }
+
+    fun speakIndicText(text: String, langLabel: String?) {
+        if (text.isNotBlank()) voice.speakIndic(text, langLabel)
     }
 
     fun clearHistory() {
@@ -256,13 +262,14 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         return arbiter.decide(offlineParser.analyze(text, lang), memory)
     }
 
-    fun setSideLanguage(language: SideLanguage, indicUrl: String) {
+    fun setSideLanguage(language: SideLanguage, indicUrl: String, offlineOnly: Boolean = _uiState.value.sideOfflineOnly) {
         val cleanUrl = indicUrl.trim()
         prefs.edit()
             .putString("side_language", language.name)
             .putString("indictrans_url", cleanUrl)
+            .putBoolean("side_offline_only", offlineOnly)
             .apply()
-        _uiState.update { it.copy(sideLanguage = language, indicTransUrl = cleanUrl) }
+        _uiState.update { it.copy(sideLanguage = language, indicTransUrl = cleanUrl, sideOfflineOnly = offlineOnly) }
     }
 
     fun setHybridSmartEnglish(enabled: Boolean, apiKey: String) {

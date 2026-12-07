@@ -48,6 +48,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
     var showSideLangDialog by remember { mutableStateOf(false) }
     var apiKeyDraft by remember { mutableStateOf(state.geminiApiKey) }
     var indicUrlDraft by remember { mutableStateOf(state.indicTransUrl) }
+    var sideOfflineDraft by remember { mutableStateOf(state.sideOfflineOnly) }
     val listState = rememberLazyListState()
     val quickChips = listOf("I ate rice yesterday.", "Did you remember me?", "Is there school tomorrow", "Where do we eat lunch now.")
 
@@ -105,6 +106,24 @@ fun ChatScreen(viewModel: ChatViewModel) {
                         }
                     }
                     Spacer(Modifier.height(4.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            if (sideOfflineDraft) "Mode: Offline Only (Local + Cache)" else "Mode: Auto (Offline + Online Colab)",
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = sideOfflineDraft,
+                            onCheckedChange = {
+                                sideOfflineDraft = it
+                                viewModel.setSideLanguage(state.sideLanguage, indicUrlDraft, it)
+                            }
+                        )
+                    }
                     OutlinedTextField(
                         value = indicUrlDraft,
                         onValueChange = { indicUrlDraft = it },
@@ -117,7 +136,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
             },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.setSideLanguage(state.sideLanguage, indicUrlDraft)
+                    viewModel.setSideLanguage(state.sideLanguage, indicUrlDraft, sideOfflineDraft)
                     showSideLangDialog = false
                 }) { Text("Save") }
             },
@@ -244,6 +263,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
                 actions = {
                     IconButton(onClick = {
                         indicUrlDraft = state.indicTransUrl
+                        sideOfflineDraft = state.sideOfflineOnly
                         showSideLangDialog = true
                     }) {
                         Icon(
@@ -300,7 +320,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
                 contentPadding = PaddingValues(vertical = 8.dp)
             ) {
                 items(state.messages, key = { it.id }) { msg ->
-                    MessageBubble(msg = msg, onSpeak = { viewModel.speakText(it) })
+                    MessageBubble(msg = msg, onSpeak = { viewModel.speakText(it) }, onSpeakIndic = { txt, lbl -> viewModel.speakIndicText(txt, lbl) })
                 }
             }
             HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
@@ -366,7 +386,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
 }
 
 @Composable
-private fun MessageBubble(msg: ChatMessage, onSpeak: (String) -> Unit) {
+private fun MessageBubble(msg: ChatMessage, onSpeak: (String) -> Unit, onSpeakIndic: (String, String?) -> Unit) {
     var showTrace by remember { mutableStateOf(false) }
 
     Row(
@@ -409,11 +429,29 @@ private fun MessageBubble(msg: ChatMessage, onSpeak: (String) -> Unit) {
                     Spacer(Modifier.height(6.dp))
                     HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                     Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "${msg.sideLangLabel}: ${msg.sideTranslation}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "${msg.sideLangLabel}: ${msg.sideTranslation}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(
+                            onClick = { onSpeakIndic(msg.sideTranslation, msg.sideLangLabel) },
+                            modifier = Modifier.size(30.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.VolumeUp,
+                                contentDescription = "Hear Side Language",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
                 }
                 msg.trace?.let { trace ->
                     Spacer(Modifier.height(4.dp))

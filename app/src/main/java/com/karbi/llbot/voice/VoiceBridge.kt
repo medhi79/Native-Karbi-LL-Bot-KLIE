@@ -108,8 +108,38 @@ class VoiceBridge(context: Context) {
         executor.execute {
             if (paradeeReady && speakWithParadee(clean)) return@execute
             if (fallbackReady) {
+                fallbackTts?.setLanguage(Locale("en", "IN"))
                 fallbackTts?.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "karbi_llbot_tts")
             }
+        }
+    }
+
+    fun speakIndic(text: String, langLabel: String?) {
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+        executor.execute {
+            if (!fallbackReady) return@execute
+            val tts = fallbackTts ?: return@execute
+            val label = langLabel ?: ""
+            val candidates = when {
+                "asm_Beng" in label -> listOf(Locale("as", "IN"), Locale("bn", "IN"))
+                "brx_Deva" in label -> listOf(Locale("brx", "IN"), Locale("hi", "IN"))
+                "hin_Deva" in label -> listOf(Locale("hi", "IN"))
+                "ben_Beng" in label -> listOf(Locale("bn", "IN"))
+                "mni_Mtei" in label -> listOf(Locale("mni", "IN"), Locale("bn", "IN"))
+                "npi_Deva" in label -> listOf(Locale("ne", "NP"), Locale("hi", "IN"))
+                "san_Deva" in label -> listOf(Locale("sa", "IN"), Locale("hi", "IN"))
+                "mar_Deva" in label -> listOf(Locale("mr", "IN"), Locale("hi", "IN"))
+                "tam_Taml" in label -> listOf(Locale("ta", "IN"))
+                else -> listOf(Locale("hi", "IN"))
+            }
+            for (loc in candidates) {
+                val res = tts.setLanguage(loc)
+                if (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED) {
+                    break
+                }
+            }
+            tts.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "indic_sidecar_tts")
         }
     }
 
