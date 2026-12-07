@@ -321,42 +321,41 @@ fun ChatScreen(viewModel: ChatViewModel) {
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Speech Speed",
-                        style = MaterialTheme.typography.labelLarge,
+                        "Karbi Voice (Paradee-8M) — Gender & Speed",
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        FilterChip(selected = !state.karbiIsMaleVoice, onClick = { viewModel.setKarbiVoiceGender(false) }, label = { Text("Female") })
+                        FilterChip(selected = state.karbiIsMaleVoice, onClick = { viewModel.setKarbiVoiceGender(true) }, label = { Text("Male") })
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         listOf(0.75f to "0.75x", 0.95f to "0.95x", 1.15f to "1.15x").forEach { (spd, lbl) ->
                             FilterChip(
-                                selected = kotlin.math.abs(state.speechSpeed - spd) < 0.05f,
-                                onClick = { viewModel.setSpeechSpeed(spd) },
+                                selected = kotlin.math.abs(state.karbiSpeechSpeed - spd) < 0.05f,
+                                onClick = { viewModel.setKarbiSpeechSpeed(spd) },
                                 label = { Text(lbl) }
                             )
                         }
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Voice Gender (Karbi & Assamese)",
-                        style = MaterialTheme.typography.labelLarge,
+                        "Assamese Voice (MMS-TTS) — Gender & Speed",
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        FilterChip(
-                            selected = !state.isMaleVoice,
-                            onClick = { viewModel.setVoiceGender(false) },
-                            label = { Text("Female") }
-                        )
-                        FilterChip(
-                            selected = state.isMaleVoice,
-                            onClick = { viewModel.setVoiceGender(true) },
-                            label = { Text("Male") }
-                        )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        FilterChip(selected = !state.assameseIsMaleVoice, onClick = { viewModel.setAssameseVoiceGender(false) }, label = { Text("Female") })
+                        FilterChip(selected = state.assameseIsMaleVoice, onClick = { viewModel.setAssameseVoiceGender(true) }, label = { Text("Male") })
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        listOf(0.75f to "0.75x", 0.95f to "0.95x", 1.15f to "1.15x").forEach { (spd, lbl) ->
+                            FilterChip(
+                                selected = kotlin.math.abs(state.assameseSpeechSpeed - spd) < 0.05f,
+                                onClick = { viewModel.setAssameseSpeechSpeed(spd) },
+                                label = { Text(lbl) }
+                            )
+                        }
                     }
                     Spacer(Modifier.height(4.dp))
                     OutlinedTextField(
@@ -478,62 +477,77 @@ fun ChatScreen(viewModel: ChatViewModel) {
     Scaffold(
         containerColor = barColor,
         topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = barColor
-                ),
-                title = {
-                    Column {
+            Surface(color = barColor, tonalElevation = 0.dp) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "Native Karbi LL-Bot (KLIE)",
-                            style = MaterialTheme.typography.titleSmall,
+                            "KILE",
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1
                         )
                         val modeLabel = if (state.hybridSmartEnglishEnabled) "Hybrid" else "Offline"
                         val sideTag = if (state.sideLanguage != SideLanguage.OFF) " • +${state.sideLanguage.shortName}" else ""
-                        Text("$modeLabel • ${state.languageMode.name}$sideTag", style = MaterialTheme.typography.labelSmall)
-                    }
-                },
-                actions = {
-                    IconButton(onClick = {
-                        indicUrlDraft = state.indicTransUrl
-                        sideOfflineDraft = state.sideOfflineOnly
-                        showSideLangDialog = true
-                    }) {
-                        Icon(
-                            imageVector = Icons.Default.Translate,
-                            contentDescription = "Side Language",
-                            tint = if (state.sideLanguage != SideLanguage.OFF) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        Text(
+                            "$modeLabel • ${state.languageMode.name}$sideTag",
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1
                         )
                     }
-                    IconButton(onClick = { showThemeDialog = true }) {
-                        Icon(Icons.Default.Palette, contentDescription = "Change Theme")
-                    }
-                    IconButton(onClick = { viewModel.toggleDarkMode() }) {
-                        Icon(
-                            imageVector = if (state.isDarkMode) Icons.Default.LightMode else Icons.Default.DarkMode,
-                            contentDescription = "Toggle Day/Night Mode"
-                        )
-                    }
-                    IconButton(onClick = { showHybridDialog = true }) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = "Hybrid Smart English",
-                            tint = if (state.hybridSmartEnglishEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    IconButton(onClick = { viewModel.toggleVoice() }) {
-                        Icon(
-                            imageVector = if (state.voiceEnabled) Icons.Default.VolumeUp else Icons.Default.VolumeOff,
-                            contentDescription = "Auto Voice Reply"
-                        )
-                    }
-                    IconButton(onClick = { showClearDialog = true }) {
-                        Icon(Icons.Default.DeleteSweep, contentDescription = "Clear Chat History")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = {
+                                indicUrlDraft = state.indicTransUrl
+                                sideOfflineDraft = state.sideOfflineOnly
+                                showSideLangDialog = true
+                            },
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Translate,
+                                contentDescription = "Side Language",
+                                modifier = Modifier.size(20.dp),
+                                tint = if (state.sideLanguage != SideLanguage.OFF) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        IconButton(onClick = { showThemeDialog = true }, modifier = Modifier.size(36.dp)) {
+                            Icon(Icons.Default.Palette, contentDescription = "Change Theme", modifier = Modifier.size(20.dp))
+                        }
+                        IconButton(onClick = { viewModel.toggleDarkMode() }, modifier = Modifier.size(36.dp)) {
+                            Icon(
+                                imageVector = if (state.isDarkMode) Icons.Default.LightMode else Icons.Default.DarkMode,
+                                contentDescription = "Toggle Day/Night Mode",
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        IconButton(onClick = { showHybridDialog = true }, modifier = Modifier.size(36.dp)) {
+                            Icon(
+                                imageVector = Icons.Default.AutoAwesome,
+                                contentDescription = "Hybrid Smart English",
+                                modifier = Modifier.size(20.dp),
+                                tint = if (state.hybridSmartEnglishEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        IconButton(onClick = { viewModel.toggleVoice() }, modifier = Modifier.size(36.dp)) {
+                            Icon(
+                                imageVector = if (state.voiceEnabled) Icons.Default.VolumeUp else Icons.Default.VolumeOff,
+                                contentDescription = "Auto Voice Reply",
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        IconButton(onClick = { showClearDialog = true }, modifier = Modifier.size(36.dp)) {
+                            Icon(Icons.Default.DeleteSweep, contentDescription = "Clear Chat History", modifier = Modifier.size(20.dp))
+                        }
                     }
                 }
-            )
+            }
         }
     ) { padding ->
         Column(
@@ -706,6 +720,14 @@ private fun MessageBubble(msg: ChatMessage, onSpeak: (String) -> Unit, onSpeakIn
                             style = MaterialTheme.typography.labelSmall
                         )
                     }
+                }
+                if (!msg.isUser) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "Beta (can make mistakes): Still learning Karbi from checked references; companion Indic translations & TTS are AI-generated.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
+                    )
                 }
             }
         }

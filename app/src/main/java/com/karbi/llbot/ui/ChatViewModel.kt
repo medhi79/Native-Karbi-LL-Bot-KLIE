@@ -35,8 +35,10 @@ data class ChatUiState(
     val messages: List<ChatMessage> = emptyList(),
     val languageMode: LanguageMode = LanguageMode.AUTO,
     val voiceEnabled: Boolean = false,
-    val speechSpeed: Float = 0.95f,
-    val isMaleVoice: Boolean = false,
+    val karbiSpeechSpeed: Float = 0.95f,
+    val karbiIsMaleVoice: Boolean = false,
+    val assameseSpeechSpeed: Float = 0.95f,
+    val assameseIsMaleVoice: Boolean = false,
     val isDarkMode: Boolean = false,
     val appTheme: AppTheme = AppTheme.KARBI_HILLS,
     val hybridSmartEnglishEnabled: Boolean = false,
@@ -91,15 +93,19 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             }.getOrDefault(SideLanguage.OFF),
             indicTransUrl = prefs.getString("indictrans_url", "https://medhi79-klie-indictrans2.hf.space/translate") ?: "https://medhi79-klie-indictrans2.hf.space/translate",
             sideOfflineOnly = prefs.getBoolean("side_offline_only", false),
-            speechSpeed = prefs.getFloat("speech_speed", 0.95f),
-            isMaleVoice = prefs.getBoolean("is_male_voice", false)
+            karbiSpeechSpeed = prefs.getFloat("karbi_speech_speed", 0.95f),
+            karbiIsMaleVoice = prefs.getBoolean("karbi_is_male_voice", false),
+            assameseSpeechSpeed = prefs.getFloat("assamese_speech_speed", 0.95f),
+            assameseIsMaleVoice = prefs.getBoolean("assamese_is_male_voice", false)
         )
     )
     val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
 
     init {
-        voice.speechSpeed = _uiState.value.speechSpeed
-        voice.isMaleVoice = _uiState.value.isMaleVoice
+        voice.karbiSpeechSpeed = _uiState.value.karbiSpeechSpeed
+        voice.karbiIsMaleVoice = _uiState.value.karbiIsMaleVoice
+        voice.assameseSpeechSpeed = _uiState.value.assameseSpeechSpeed
+        voice.assameseIsMaleVoice = _uiState.value.assameseIsMaleVoice
     }
 
     private fun welcomeMessage(): ChatMessage = ChatMessage(
@@ -308,17 +314,30 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(languageMode = next) }
     }
 
-    fun setSpeechSpeed(speed: Float) {
+    fun setKarbiSpeechSpeed(speed: Float) {
         val clamped = speed.coerceIn(0.5f, 2.0f)
-        voice.speechSpeed = clamped
-        prefs.edit().putFloat("speech_speed", clamped).apply()
-        _uiState.update { it.copy(speechSpeed = clamped) }
+        voice.karbiSpeechSpeed = clamped
+        prefs.edit().putFloat("karbi_speech_speed", clamped).apply()
+        _uiState.update { it.copy(karbiSpeechSpeed = clamped) }
     }
 
-    fun setVoiceGender(isMale: Boolean) {
-        voice.isMaleVoice = isMale
-        prefs.edit().putBoolean("is_male_voice", isMale).apply()
-        _uiState.update { it.copy(isMaleVoice = isMale) }
+    fun setKarbiVoiceGender(isMale: Boolean) {
+        voice.karbiIsMaleVoice = isMale
+        prefs.edit().putBoolean("karbi_is_male_voice", isMale).apply()
+        _uiState.update { it.copy(karbiIsMaleVoice = isMale) }
+    }
+
+    fun setAssameseSpeechSpeed(speed: Float) {
+        val clamped = speed.coerceIn(0.5f, 2.0f)
+        voice.assameseSpeechSpeed = clamped
+        prefs.edit().putFloat("assamese_speech_speed", clamped).apply()
+        _uiState.update { it.copy(assameseSpeechSpeed = clamped) }
+    }
+
+    fun setAssameseVoiceGender(isMale: Boolean) {
+        voice.assameseIsMaleVoice = isMale
+        prefs.edit().putBoolean("assamese_is_male_voice", isMale).apply()
+        _uiState.update { it.copy(assameseIsMaleVoice = isMale) }
     }
 
     fun toggleVoice() = _uiState.update { it.copy(voiceEnabled = !it.voiceEnabled) }

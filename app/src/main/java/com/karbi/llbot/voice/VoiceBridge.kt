@@ -35,8 +35,10 @@ class VoiceBridge(context: Context) {
     private var karbiFemaleIndex: Long = 4L // hf_alpha
     private var karbiMaleIndex: Long = 5L // hm_omega
     @Volatile private var paradeeReady = false
-    @Volatile var speechSpeed: Float = 0.95f
-    @Volatile var isMaleVoice: Boolean = false
+    @Volatile var karbiSpeechSpeed: Float = 0.95f
+    @Volatile var karbiIsMaleVoice: Boolean = false
+    @Volatile var assameseSpeechSpeed: Float = 0.95f
+    @Volatile var assameseIsMaleVoice: Boolean = false
 
     // Optional Meta MMS-TTS Assamese ONNX
     private var mmsSession: OrtSession? = null
@@ -203,8 +205,8 @@ class VoiceBridge(context: Context) {
             if (paradeeReady && speakWithParadee(clean)) return@execute
             if (fallbackReady) {
                 fallbackTts?.setLanguage(Locale("en", "IN"))
-                fallbackTts?.setSpeechRate(speechSpeed)
-                fallbackTts?.setPitch(if (isMaleVoice) 0.88f else 1.08f)
+                fallbackTts?.setSpeechRate(karbiSpeechSpeed)
+                fallbackTts?.setPitch(if (karbiIsMaleVoice) 0.85f else 1.18f)
                 fallbackTts?.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "karbi_llbot_tts")
             }
         }
@@ -253,8 +255,8 @@ class VoiceBridge(context: Context) {
                     break
                 }
             }
-            tts.setSpeechRate(speechSpeed)
-            tts.setPitch(if (isMaleVoice) 0.88f else 1.08f)
+            tts.setSpeechRate(assameseSpeechSpeed)
+            tts.setPitch(if (assameseIsMaleVoice) 0.85f else 1.20f)
             tts.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "indic_sidecar_tts")
         }
     }
@@ -345,12 +347,12 @@ class VoiceBridge(context: Context) {
             )
             speedTensor = OnnxTensor.createTensor(
                 env,
-                FloatBuffer.wrap(floatArrayOf(speechSpeed)),
+                FloatBuffer.wrap(floatArrayOf(karbiSpeechSpeed)),
                 longArrayOf(1L)
             )
             voiceTensor = OnnxTensor.createTensor(
                 env,
-                LongBuffer.wrap(longArrayOf(if (isMaleVoice) karbiMaleIndex else karbiFemaleIndex)),
+                LongBuffer.wrap(longArrayOf(if (karbiIsMaleVoice) karbiMaleIndex else karbiFemaleIndex)),
                 longArrayOf(1L)
             )
             val inputs = mapOf(
@@ -471,9 +473,9 @@ class VoiceBridge(context: Context) {
         track.write(pcm, 0, pcm.size)
         if (applyPlaybackSpeed) {
             runCatching {
-                val targetPitch = if (isMaleVoice) 0.85f else 1.12f
+                val targetPitch = if (assameseIsMaleVoice) 0.86f else 1.35f
                 track.playbackParams = PlaybackParams()
-                    .setSpeed(speechSpeed.coerceIn(0.5f, 2.0f))
+                    .setSpeed(assameseSpeechSpeed.coerceIn(0.5f, 2.0f))
                     .setPitch(targetPitch)
             }
         }

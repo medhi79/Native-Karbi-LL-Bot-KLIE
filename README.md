@@ -77,5 +77,3 @@ Native-Karbi-LL-Bot-KLIE/
 - **IndicTrans2 En–Indic 200M (`ai4bharat/indictrans2-en-indic-dist-200M`)**: MIT License — Copyright © AI4Bharat (see `MIT_LICENSE_INDICTRANS2.txt`).
 - **Paradee-8M v1.3 (`sahilmahendrakar/Paradee-8M-v1.3`)**: Apache 2.0 License.
 - **Meta MMS-TTS Assamese (`facebook/mms-tts-asm`)**: CC-BY-NC 4.0 License (non-commercial use).
-
-[https://img.shields.io/github/downloads/medhi79/Native-Karbi-LL-Bot-KLIE/total]
