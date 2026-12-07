@@ -280,7 +280,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
                             horizontalArrangement = Arrangement.SpaceBetween,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Paradee-8M Voice Ready", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            Text("Paradee-8M Ready", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
                             TextButton(onClick = { showRemoveParadeeDialog = true }) { Text("Remove (8.5 MB)") }
                         }
                         is VoiceDownloadState.Error -> {
@@ -306,7 +306,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
                             horizontalArrangement = Arrangement.SpaceBetween,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Assamese Indic Tiny TTS Ready (as_F & as_M)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            Text("Assamese TTS Ready (as_F & as_M)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
                             TextButton(onClick = { showRemoveIndicTinyAsDialog = true }) { Text("Remove (91 MB)") }
                         }
                         is VoiceDownloadState.Error -> {

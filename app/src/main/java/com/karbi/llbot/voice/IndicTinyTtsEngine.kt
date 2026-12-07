@@ -224,12 +224,12 @@ class IndicTinyTtsEngine(private val modelDir: File) {
                     curF += dur
                 }
 
-                // Initial noise x = mu + N(0, 1) * temperature (masked)
+                // Matcha OT-CFM starts from pure Gaussian noise z ~ N(0, temperature^2 I), masked
                 val rng = Random(42L)
                 val x = FloatArray(nFeats * frames)
                 for (c in 0 until nFeats) {
                     for (f in 0 until rawFrames) {
-                        x[c * frames + f] = mu[c * frames + f] + (rng.nextGaussian().toFloat() * temperature)
+                        x[c * frames + f] = rng.nextGaussian().toFloat() * temperature
                     }
                 }
 
@@ -263,8 +263,14 @@ class IndicTinyTtsEngine(private val modelDir: File) {
                                         }
                                     }
                                 }
-                                for (i in x.indices) {
-                                    x[i] += dt * vFlat[i]
+                                for (c in 0 until nFeats) {
+                                    val base = c * frames
+                                    for (f in 0 until rawFrames) {
+                                        x[base + f] += dt * vFlat[base + f]
+                                    }
+                                    for (f in rawFrames until frames) {
+                                        x[base + f] = 0f
+                                    }
                                 }
                             }
                         }
