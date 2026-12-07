@@ -12,10 +12,15 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 
-class IndicSidecarClient(private val context: Context, private val repo: KarbiRepository) {
+class IndicSidecarClient(
+    private val context: Context,
+    private val repo: KarbiRepository,
+    private val onnxManager: OnnxModelManager
+) {
 
     private val cacheFile = File(context.filesDir, "indic_learned_cache.json")
     private val learnedCache = ConcurrentHashMap<String, String>()
+    private val onnxEngine = OnnxIndicEngine(onnxManager.modelDir)
 
     init {
         runCatching {
@@ -29,6 +34,10 @@ class IndicSidecarClient(private val context: Context, private val repo: KarbiRe
                 }
             }
         }
+    }
+
+    fun resetOnnxEngine() {
+        onnxEngine.reset()
     }
 
     private val offlineAssamese: Map<String, String> by lazy {
@@ -105,17 +114,28 @@ class IndicSidecarClient(private val context: Context, private val repo: KarbiRe
         // 2. Offline starter packs (Hindi, Bengali, Bodo, etc.)
         offlinePacks[lang.code]?.get(norm)?.let { return it }
 
-        // 3. Previously cached online IndicTrans2 translations (saved offline automatically)
+        // 3. Previously cached translations (saved offline automatically)
         learnedCache["${lang.code}|$norm"]?.let { return it }
 
-        if (offlineOnly) {
-            return "Offline mode: not in local ${lang.shortName} cache yet"
+        // 4. On-device offline INT8 ONNX IndicTrans2 (if downloaded post-install)
+        if (onnxManager.isModelReady()) {
+            val onnxOut = withContext(Dispatchers.Default) {
+                onnxEngine.translate(englishText, lang.code)
+            }
+            if (!onnxOut.isNullOrBlank()) {
+                saveToCache(lang.code, norm, onnxOut)
+                return onnxOut
+            }
         }
 
-        // 4. Live Online IndicTrans2 Colab server (auto-caches result for future offline use)
+        if (offlineOnly) {
+            return "Offline mode: download ONNX (219 MB) or not in local ${lang.shortName} cache yet"
+        }
+
+        // 5. Live Online IndicTrans2 Colab server (auto-caches result for future offline use)
         val cleanUrl = apiUrl.trim()
         if (cleanUrl.isBlank()) {
-            return "Offline: not cached yet. Add Colab URL for live ${lang.shortName}"
+            return "Offline: download ONNX (219 MB) or add Colab URL for live ${lang.shortName}"
         }
 
         return withContext(Dispatchers.IO) {

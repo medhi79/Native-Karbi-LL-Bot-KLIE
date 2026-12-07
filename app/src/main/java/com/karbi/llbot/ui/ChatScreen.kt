@@ -36,11 +36,13 @@ import androidx.compose.ui.unit.dp
 import com.karbi.llbot.model.AppTheme
 import com.karbi.llbot.model.ChatMessage
 import com.karbi.llbot.model.SideLanguage
+import com.karbi.llbot.modules.OnnxDownloadState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatScreen(viewModel: ChatViewModel) {
     val state by viewModel.uiState.collectAsState()
+    val onnxState by viewModel.onnxState.collectAsState()
     var inputText by remember { mutableStateOf("") }
     var showHybridDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
@@ -124,6 +126,72 @@ fun ChatScreen(viewModel: ChatViewModel) {
                             }
                         )
                     }
+                    HorizontalDivider(thickness = 0.5.dp)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Offline Neural ONNX (All 9 Indic Languages)",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    when (val os = onnxState) {
+                        is OnnxDownloadState.NotDownloaded -> {
+                            Button(
+                                onClick = { viewModel.downloadOnnxModel() },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Download Offline ONNX Model (219 MB)")
+                            }
+                        }
+                        is OnnxDownloadState.Downloading -> {
+                            Text(
+                                "Downloading ONNX: ${os.percent}% (${os.downloadedMb} / ${os.totalMb} MB)",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            LinearProgressIndicator(
+                                progress = { os.percent / 100f },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        is OnnxDownloadState.Extracting -> {
+                            Text("Extracting ONNX model...", style = MaterialTheme.typography.bodySmall)
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                        is OnnxDownloadState.Ready -> {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    "Offline ONNX Ready (Active)",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                TextButton(onClick = { viewModel.deleteOnnxModel() }) {
+                                    Text("Remove (219 MB)")
+                                }
+                            }
+                        }
+                        is OnnxDownloadState.Error -> {
+                            Text(
+                                "Download error: ${os.message}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            Button(
+                                onClick = { viewModel.downloadOnnxModel() },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Retry ONNX Download (219 MB)")
+                            }
+                        }
+                    }
+                    Text(
+                        "IndicTrans2 200M • MIT License • Copyright (c) AI4Bharat",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(4.dp))
                     OutlinedTextField(
                         value = indicUrlDraft,
                         onValueChange = { indicUrlDraft = it },

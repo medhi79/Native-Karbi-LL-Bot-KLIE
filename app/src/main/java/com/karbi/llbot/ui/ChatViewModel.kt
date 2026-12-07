@@ -13,6 +13,8 @@ import com.karbi.llbot.modules.GrammarComposerModule
 import com.karbi.llbot.modules.KlieTemplateModule
 import com.karbi.llbot.modules.ScenarioTutorModule
 import com.karbi.llbot.modules.IndicSidecarClient
+import com.karbi.llbot.modules.OnnxDownloadState
+import com.karbi.llbot.modules.OnnxModelManager
 import com.karbi.llbot.modules.VerifiedDialogueModule
 import com.karbi.llbot.understanding.EnglishAnalyzer
 import com.karbi.llbot.understanding.HybridLlmFrameParser
@@ -36,7 +38,7 @@ data class ChatUiState(
     val hybridSmartEnglishEnabled: Boolean = false,
     val geminiApiKey: String = "",
     val sideLanguage: SideLanguage = SideLanguage.OFF,
-    val indicTransUrl: String = "",
+    val indicTransUrl: String = "https://medhi79-klie-indictrans2.hf.space/translate",
     val sideOfflineOnly: Boolean = false,
     val activeScenario: String = "Free Chat"
 )
@@ -59,7 +61,9 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         )
     )
     private val voice = VoiceBridge(application)
-    private val indicSidecar = IndicSidecarClient(application, repo)
+    private val onnxManager = OnnxModelManager(application)
+    val onnxState: StateFlow<OnnxDownloadState> = onnxManager.state
+    private val indicSidecar = IndicSidecarClient(application, repo, onnxManager)
 
     private val clauseConnectors = listOf(
         " and then " to " anke ", " therefore " to " lasi ",
@@ -78,7 +82,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             sideLanguage = runCatching {
                 SideLanguage.valueOf(prefs.getString("side_language", SideLanguage.OFF.name) ?: SideLanguage.OFF.name)
             }.getOrDefault(SideLanguage.OFF),
-            indicTransUrl = prefs.getString("indictrans_url", "") ?: "",
+            indicTransUrl = prefs.getString("indictrans_url", "https://medhi79-klie-indictrans2.hf.space/translate") ?: "https://medhi79-klie-indictrans2.hf.space/translate",
             sideOfflineOnly = prefs.getBoolean("side_offline_only", false)
         )
     )
@@ -291,6 +295,18 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun toggleVoice() = _uiState.update { it.copy(voiceEnabled = !it.voiceEnabled) }
+
+    fun downloadOnnxModel() {
+        viewModelScope.launch {
+            onnxManager.downloadAndExtract()
+            indicSidecar.resetOnnxEngine()
+        }
+    }
+
+    fun deleteOnnxModel() {
+        indicSidecar.resetOnnxEngine()
+        onnxManager.deleteModel()
+    }
 
     override fun onCleared() {
         super.onCleared()
