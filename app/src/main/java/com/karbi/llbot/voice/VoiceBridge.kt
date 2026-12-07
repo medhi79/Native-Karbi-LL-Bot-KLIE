@@ -223,15 +223,13 @@ class VoiceBridge(context: Context) {
                 val tts = fallbackTts ?: return@execute
                 val asRes = tts.setLanguage(Locale("as", "IN"))
                 if (asRes != TextToSpeech.LANG_MISSING_DATA && asRes != TextToSpeech.LANG_NOT_SUPPORTED) {
-                    tts.setSpeechRate(speechSpeed)
-            tts.setPitch(if (isMaleVoice) 0.88f else 1.08f)
-            tts.setSpeechRate(speechSpeed)
-            tts.setPitch(if (isMaleVoice) 0.88f else 1.08f)
+                    tts.setSpeechRate(assameseSpeechSpeed)
+                    tts.setPitch(if (assameseIsMaleVoice) 0.82f else 1.30f)
                     tts.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "indic_sidecar_tts")
                 } else {
                     tts.setLanguage(Locale("hi", "IN"))
-                    tts.setSpeechRate(speechSpeed)
-            tts.setPitch(if (isMaleVoice) 0.88f else 1.08f)
+                    tts.setSpeechRate(assameseSpeechSpeed)
+                    tts.setPitch(if (assameseIsMaleVoice) 0.82f else 1.30f)
                     tts.speak(assameseToPhoneticDevanagari(clean), TextToSpeech.QUEUE_FLUSH, null, "indic_sidecar_tts")
                 }
                 return@execute
