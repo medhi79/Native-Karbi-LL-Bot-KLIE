@@ -69,7 +69,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val voice = VoiceBridge(application)
     private val voiceManager = VoiceModelManager(application)
     val paradeeState: StateFlow<VoiceDownloadState> = voiceManager.paradeeState
-    val mmsAsmState: StateFlow<VoiceDownloadState> = voiceManager.mmsAsmState
+    val indicTinyAsState: StateFlow<VoiceDownloadState> = voiceManager.indicTinyAsState
     private val onnxManager = OnnxModelManager(application)
     val onnxState: StateFlow<OnnxDownloadState> = onnxManager.state
     private val indicSidecar = IndicSidecarClient(application, repo, onnxManager)
@@ -354,16 +354,16 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         voiceManager.deleteParadee()
     }
 
-    fun downloadMmsAsmVoice() {
+    fun downloadIndicTinyAsVoice() {
         viewModelScope.launch {
-            voiceManager.downloadMmsAsm()
-            voice.reloadMmsAsm()
+            voiceManager.downloadIndicTinyAs()
+            voice.reloadIndicTinyAs()
         }
     }
 
-    fun deleteMmsAsmVoice() {
-        voice.unloadMmsAsm()
-        voiceManager.deleteMmsAsm()
+    fun deleteIndicTinyAsVoice() {
+        voice.unloadIndicTinyAs()
+        voiceManager.deleteIndicTinyAs()
     }
 
     fun downloadOnnxModel() {

@@ -8,11 +8,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import java.io.BufferedInputStream
 import java.io.File
-import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.zip.ZipInputStream
 
 sealed class VoiceDownloadState {
     data object NotDownloaded : VoiceDownloadState()
@@ -31,22 +29,23 @@ class VoiceModelManager(private val context: Context) {
             "https://huggingface.co/sahilmahendrakar/Paradee-8M-v1.3/resolve/main/config.json"
         const val PARADEE_CONFIG_ALT_URL =
             "https://huggingface.co/sahilmahendrakar/Paradee-8M-v1.3/resolve/main/onnx/config.json"
-        const val MMS_ASM_ZIP_URL =
-            "https://huggingface.co/medhi79/mms-tts-asm-int8-onnx/resolve/main/mms_tts_asm_int8_onnx.zip"
+
+        const val INDIC_TINY_AS_BASE =
+            "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-assamese/resolve/main"
     }
 
     val paradeeDir = File(context.filesDir, "paradee")
-    val mmsAsmDir = File(context.filesDir, "mms_asm")
+    val indicTinyAsDir = File(context.filesDir, "indic_tiny_as")
 
     private val _paradeeState = MutableStateFlow<VoiceDownloadState>(
         if (isParadeeReady()) VoiceDownloadState.Ready else VoiceDownloadState.NotDownloaded
     )
     val paradeeState: StateFlow<VoiceDownloadState> = _paradeeState.asStateFlow()
 
-    private val _mmsAsmState = MutableStateFlow<VoiceDownloadState>(
-        if (isMmsAsmReady()) VoiceDownloadState.Ready else VoiceDownloadState.NotDownloaded
+    private val _indicTinyAsState = MutableStateFlow<VoiceDownloadState>(
+        if (isIndicTinyAsReady()) VoiceDownloadState.Ready else VoiceDownloadState.NotDownloaded
     )
-    val mmsAsmState: StateFlow<VoiceDownloadState> = _mmsAsmState.asStateFlow()
+    val indicTinyAsState: StateFlow<VoiceDownloadState> = _indicTinyAsState.asStateFlow()
 
     fun isParadeeReady(): Boolean {
         val onnx = File(paradeeDir, "paradee_int8.onnx")
@@ -54,10 +53,9 @@ class VoiceModelManager(private val context: Context) {
         return onnx.exists() && onnx.length() > 100_000L && cfg.exists() && cfg.length() > 100L
     }
 
-    fun isMmsAsmReady(): Boolean {
-        val onnx = File(mmsAsmDir, "mms_tts_asm_int8.onnx")
-        val vocab = File(mmsAsmDir, "vocab.json")
-        return onnx.exists() && onnx.length() > 100_000L && vocab.exists() && vocab.length() > 100L
+    fun isIndicTinyAsReady(): Boolean {
+        val required = listOf("config.json", "text_encoder.onnx", "flow_decoder.onnx", "vocoder.onnx")
+        return required.all { File(indicTinyAsDir, it).let { f -> f.exists() && f.length() > 1_000L } }
     }
 
     suspend fun downloadParadee() {
@@ -75,8 +73,10 @@ class VoiceModelManager(private val context: Context) {
                         return@withContext
                     }
                 }
-                val ok = downloadFile(PARADEE_ONNX_URL, onnxOut) { pct, dlMb, totMb ->
-                    _paradeeState.value = VoiceDownloadState.Downloading(pct, dlMb, totMb.coerceAtLeast(9))
+                val ok = downloadFile(PARADEE_ONNX_URL, onnxOut) { bytesRead, _ ->
+                    val tot = 8_500_000L
+                    val pct = ((bytesRead * 100L) / tot).toInt().coerceIn(0, 100)
+                    _paradeeState.value = VoiceDownloadState.Downloading(pct, (bytesRead / 1_000_000L).toInt(), 9)
                 }
                 _paradeeState.value = if (ok && isParadeeReady()) {
                     VoiceDownloadState.Ready
@@ -89,55 +89,50 @@ class VoiceModelManager(private val context: Context) {
         }
     }
 
-    suspend fun downloadMmsAsm() {
-        if (_mmsAsmState.value is VoiceDownloadState.Downloading || _mmsAsmState.value is VoiceDownloadState.Extracting) return
+    suspend fun downloadIndicTinyAs() {
+        if (_indicTinyAsState.value is VoiceDownloadState.Downloading) return
         withContext(Dispatchers.IO) {
-            val tmpZip = File(context.cacheDir, "mms_tts_asm_int8_onnx.zip.tmp")
             try {
-                _mmsAsmState.value = VoiceDownloadState.Downloading(0, 0, 28)
-                val ok = downloadFile(MMS_ASM_ZIP_URL, tmpZip) { pct, dlMb, totMb ->
-                    _mmsAsmState.value = VoiceDownloadState.Downloading(pct, dlMb, totMb.coerceAtLeast(28))
-                }
-                if (!ok) {
-                    tmpZip.delete()
-                    _mmsAsmState.value = VoiceDownloadState.Error("Upload mms_tts_asm_int8_onnx.zip to HF first")
-                    return@withContext
-                }
+                indicTinyAsDir.mkdirs()
+                val totalExpectedBytes = 91_015_127L
+                val totalMb = 91
+                var accumulatedBytes = 0L
 
-                _mmsAsmState.value = VoiceDownloadState.Extracting
-                if (mmsAsmDir.exists()) mmsAsmDir.deleteRecursively()
-                mmsAsmDir.mkdirs()
+                val files = listOf(
+                    "config.json" to "config.json",
+                    "onnx/text_encoder.onnx" to "text_encoder.onnx",
+                    "onnx/flow_decoder.onnx" to "flow_decoder.onnx",
+                    "onnx/vocoder.onnx" to "vocoder.onnx"
+                )
 
-                val buf = ByteArray(65_536)
-                ZipInputStream(BufferedInputStream(FileInputStream(tmpZip), 65_536)).use { zis ->
-                    var entry = zis.nextEntry
-                    val canonicalRoot = mmsAsmDir.canonicalPath + File.separator
-                    while (entry != null) {
-                        if (!entry.isDirectory) {
-                            val outFile = File(mmsAsmDir, File(entry.name).name)
-                            if (outFile.canonicalPath.startsWith(canonicalRoot)) {
-                                FileOutputStream(outFile).use { fos ->
-                                    while (true) {
-                                        val r = zis.read(buf)
-                                        if (r == -1) break
-                                        fos.write(buf, 0, r)
-                                    }
-                                }
-                            }
-                        }
-                        zis.closeEntry()
-                        entry = zis.nextEntry
+                _indicTinyAsState.value = VoiceDownloadState.Downloading(0, 0, totalMb)
+                for ((remoteRel, localName) in files) {
+                    val dest = File(indicTinyAsDir, localName)
+                    var fileBytes = 0L
+                    val ok = downloadFile("$INDIC_TINY_AS_BASE/$remoteRel", dest) { curBytes, _ ->
+                        fileBytes = curBytes
+                        val combined = accumulatedBytes + curBytes
+                        val pct = ((combined * 100L) / totalExpectedBytes).toInt().coerceIn(0, 100)
+                        _indicTinyAsState.value = VoiceDownloadState.Downloading(
+                            pct,
+                            (combined / 1_000_000L).toInt(),
+                            totalMb
+                        )
                     }
+                    if (!ok) {
+                        _indicTinyAsState.value = VoiceDownloadState.Error("Failed downloading $localName")
+                        return@withContext
+                    }
+                    accumulatedBytes += fileBytes.coerceAtLeast(dest.length())
                 }
-                tmpZip.delete()
-                _mmsAsmState.value = if (isMmsAsmReady()) {
+
+                _indicTinyAsState.value = if (isIndicTinyAsReady()) {
                     VoiceDownloadState.Ready
                 } else {
-                    VoiceDownloadState.Error("Incomplete MMS-TTS files")
+                    VoiceDownloadState.Error("Incomplete Indic Tiny TTS files")
                 }
             } catch (e: Exception) {
-                tmpZip.delete()
-                _mmsAsmState.value = VoiceDownloadState.Error(e.message ?: "Download failed")
+                _indicTinyAsState.value = VoiceDownloadState.Error(e.message ?: "Download failed")
             }
         }
     }
@@ -147,15 +142,15 @@ class VoiceModelManager(private val context: Context) {
         _paradeeState.value = VoiceDownloadState.NotDownloaded
     }
 
-    fun deleteMmsAsm() {
-        runCatching { if (mmsAsmDir.exists()) mmsAsmDir.deleteRecursively() }
-        _mmsAsmState.value = VoiceDownloadState.NotDownloaded
+    fun deleteIndicTinyAs() {
+        runCatching { if (indicTinyAsDir.exists()) indicTinyAsDir.deleteRecursively() }
+        _indicTinyAsState.value = VoiceDownloadState.NotDownloaded
     }
 
     private fun downloadFile(
         urlStr: String,
         dest: File,
-        onProgress: ((Int, Int, Int) -> Unit)?
+        onProgress: ((Long, Long) -> Unit)?
     ): Boolean {
         val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
             instanceFollowRedirects = true
@@ -164,7 +159,6 @@ class VoiceModelManager(private val context: Context) {
         }
         if (conn.responseCode !in 200..299) return false
         val total = conn.contentLengthLong.takeIf { it > 0L } ?: 1L
-        val totalMb = (total / 1_000_000L).toInt()
         val buf = ByteArray(65_536)
         var downloaded = 0L
         BufferedInputStream(conn.inputStream, 65_536).use { input ->
@@ -174,10 +168,7 @@ class VoiceModelManager(private val context: Context) {
                     if (read == -1) break
                     out.write(buf, 0, read)
                     downloaded += read
-                    if (onProgress != null && total > 1L) {
-                        val pct = ((downloaded * 100L) / total).toInt().coerceIn(0, 100)
-                        onProgress(pct, (downloaded / 1_000_000L).toInt(), totalMb)
-                    }
+                    onProgress?.invoke(downloaded, total)
                 }
             }
         }

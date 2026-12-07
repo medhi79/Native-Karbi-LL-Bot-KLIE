@@ -1,6 +1,6 @@
 # Native Karbi LL-Bot (KLIE)
 
-A modular, **zero-hallucination** Android translation and language-learning assistant for **Modern Hills Karbi** (`mjw`), paired with an isolated **IndicTrans2 200M** companion sidecar for **9 Indian languages** and optional post-install **on-device neural TTS** (`Paradee-8M v1.3` and `Meta MMS-TTS`).
+A modular, **zero-hallucination** Android translation and language-learning assistant for **Modern Hills Karbi** (`mjw`), paired with an isolated **IndicTrans2 200M** companion sidecar for **9 Indian languages** and optional post-install **on-device neural TTS** (`Paradee-8M v1.3` and `Indic Tiny TTS`).
 
 ---
 
@@ -19,7 +19,7 @@ A modular, **zero-hallucination** Android translation and language-learning assi
    - The base APK stays compact by downloading large neural models **on demand** into private app storage (`filesDir`), with progress bars and confirmation warnings before removal:
      - **IndicTrans2 En–Indic 200M INT8 ONNX (`218.7 MB`)**: Offline neural translation for all 9 companion Indic languages.
      - **Paradee-8M v1.3 (`8.5 MB`)**: Ultra-fast offline neural TTS (distilled from Kokoro-82M) for Karbi/English/Hindi phonetics with native **Female (`hf_alpha`)** and **Male (`hm_omega`)** voices.
-     - **Meta MMS-TTS Assamese INT8 ONNX (`28.3 MB`)**: Native offline Assamese VITS neural voice.
+     - **Indic Tiny TTS Assamese (`91 MB`)**: Native offline Assamese Matcha + Vocos neural TTS (`24 kHz`) with both **Female (`as_F`)** and **Male (`as_M`)** voices.
 
 ---
 
@@ -29,8 +29,8 @@ A modular, **zero-hallucination** Android translation and language-learning assi
 - **9 Companion Indic Languages**: Assamese (`asm_Beng`), Bodo (`brx_Deva`), Hindi (`hin_Deva`), Bengali (`ben_Beng`), Manipuri (`mni_Mtei`), Nepali (`npi_Deva`), Sanskrit (`san_Deva`), Marathi (`mar_Deva`), and Tamil (`tam_Taml`).
 - **4-Tier Sidecar Resolution**: Instant offline Assamese dictionary (`2,212+` entries) → offline starter packs → persistent learned cache (`indic_learned_cache.json`) → on-device INT8 ONNX (`OnnxIndicEngine.kt`) → optional Colab/HTTP endpoint.
 - **Voice & Accessibility Controls**:
-  - **Speech Speed**: `0.75x`, `0.95x`, `1.15x` across Paradee-8M, MMS-TTS, and Android TTS.
-  - **Voice Gender**: **Female / Male** toggle for both Karbi (`hf_alpha` / `hm_omega`) and Assamese (pitch-adapted `PlaybackParams`).
+  - **Separate Speech Speed**: Independent `0.75x`, `0.95x`, `1.15x` controls for Karbi and Assamese.
+  - **Separate Voice Gender**: Native **Female / Male** voices for both Karbi (`hf_alpha` / `hm_omega`) and Assamese (`as_F` / `as_M`).
   - **Assamese Phonology Fallback**: Never falls back to Bengali (`bn-IN`) for Assamese speech; adapts Assamese phonology (`ৰ`, `ৱ`, `চ/ছ`, `জ/য`, `শ/ষ/স`) when native `as-IN` TTS is unavailable.
 - **Customizable UI**: 8 curated themes + Day/Night mode, speech-to-text mic input (`en-IN`), quick-test chips, and persistent local chat history.
 
@@ -53,7 +53,7 @@ Native-Karbi-LL-Bot-KLIE/
 │           ├── modules/         # ReplyModules, IndicSidecarClient, OnnxModelManager, OnnxIndicEngine
 │           ├── ui/              # ChatScreen, ChatViewModel (Material 3 Compose)
 │           ├── understanding/   # InputLanguageDetector, EnglishAnalyzer, KarbiAnalyzer, HybridLlmFrameParser
-│           └── voice/           # VoiceBridge, VoiceModelManager (Paradee-8M + MMS-TTS + Android TTS)
+│           └── voice/           # VoiceBridge, VoiceModelManager, IndicTinyTtsEngine (Paradee-8M + Indic Tiny TTS)
 ├── ARCHITECTURE.md              # Detailed system & data-flow architecture
 ├── MIT_LICENSE_INDICTRANS2.txt  # MIT License notice for AI4Bharat IndicTrans2 200M
 └── README.md
@@ -76,4 +76,4 @@ Native-Karbi-LL-Bot-KLIE/
 
 - **IndicTrans2 En–Indic 200M (`ai4bharat/indictrans2-en-indic-dist-200M`)**: MIT License — Copyright © AI4Bharat (see `MIT_LICENSE_INDICTRANS2.txt`).
 - **Paradee-8M v1.3 (`sahilmahendrakar/Paradee-8M-v1.3`)**: Apache 2.0 License.
-- **Meta MMS-TTS Assamese (`facebook/mms-tts-asm`)**: CC-BY-NC 4.0 License (non-commercial use).
+- **Indic Tiny TTS Assamese (`sulabhkatiyar/indic-tiny-tts-assamese`)**: CC-BY-4.0 (acoustic weights) / MIT (runtime & Vocos vocoder).

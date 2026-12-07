@@ -75,7 +75,9 @@ class KarbiRepository(private val context: Context) {
     private val tier1WordTokens: Set<String> by lazy {
         buildSet {
             for (entry in tier1Lexicon) {
-                for (tok in normalize(entry.karbi).split(" ")) {
+                val norm = normalize(entry.karbi)
+                if (norm.isNotBlank()) add(norm)
+                for (tok in norm.split(" ")) {
                     if (tok.isNotBlank()) add(tok)
                 }
             }

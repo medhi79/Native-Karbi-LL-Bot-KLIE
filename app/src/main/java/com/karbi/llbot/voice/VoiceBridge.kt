@@ -35,18 +35,13 @@ class VoiceBridge(context: Context) {
     private var karbiFemaleIndex: Long = 4L // hf_alpha
     private var karbiMaleIndex: Long = 5L // hm_omega
     @Volatile private var paradeeReady = false
+    private val indicTinyAs = IndicTinyTtsEngine(File(appContext.filesDir, "indic_tiny_as"))
     @Volatile var karbiSpeechSpeed: Float = 0.95f
     @Volatile var karbiIsMaleVoice: Boolean = false
     @Volatile var assameseSpeechSpeed: Float = 0.95f
     @Volatile var assameseIsMaleVoice: Boolean = false
 
-    // Optional Meta MMS-TTS Assamese ONNX
-    private var mmsSession: OrtSession? = null
-    private var mmsVocab: Map<String, Long> = emptyMap()
-    private var mmsSampleRate: Int = 16000
-    private var mmsAddBlank: Boolean = true
-    private var mmsPadId: Long = 0L
-    @Volatile private var mmsAsmReady = false
+
 
     private var activeTrack: AudioTrack? = null
     private var fallbackTts: TextToSpeech? = null
@@ -64,7 +59,6 @@ class VoiceBridge(context: Context) {
         }
         executor.execute {
             initParadee()
-            initMmsAsm()
         }
     }
 
@@ -79,28 +73,24 @@ class VoiceBridge(context: Context) {
         executor.execute { unloadParadeeInternal() }
     }
 
-    fun reloadMmsAsm() {
-        executor.execute {
-            unloadMmsAsmInternal()
-            initMmsAsm()
-        }
+    fun reloadIndicTinyAs() {
+        executor.execute { indicTinyAs.reset() }
     }
 
-    fun unloadMmsAsm() {
-        executor.execute { unloadMmsAsmInternal() }
+    fun unloadIndicTinyAs() {
+        executor.execute { indicTinyAs.reset() }
     }
+
+
 
     private fun unloadParadeeInternal() {
         paradeeReady = false
         runCatching { ortSession?.close() }
+        indicTinyAs.reset()
         ortSession = null
     }
 
-    private fun unloadMmsAsmInternal() {
-        mmsAsmReady = false
-        runCatching { mmsSession?.close() }
-        mmsSession = null
-    }
+
 
     private fun initParadee() {
         runCatching {
@@ -162,42 +152,6 @@ class VoiceBridge(context: Context) {
         }
     }
 
-    private fun initMmsAsm() {
-        runCatching {
-            val dir = File(appContext.filesDir, "mms_asm")
-            val onnxFile = File(dir, "mms_tts_asm_int8.onnx")
-            val vocabFile = File(dir, "vocab.json")
-            if (!onnxFile.exists() || onnxFile.length() < 100_000L || !vocabFile.exists()) return
-
-            val metaFile = File(dir, "tts_meta.json")
-            if (metaFile.exists()) {
-                val meta = JSONObject(metaFile.readText(Charsets.UTF_8))
-                mmsSampleRate = meta.optInt("sampling_rate", 16000)
-                mmsAddBlank = meta.optBoolean("add_blank", true)
-                mmsPadId = meta.optLong("pad_token_id", 0L)
-            }
-
-            val vObj = JSONObject(vocabFile.readText(Charsets.UTF_8))
-            val map = HashMap<String, Long>(vObj.length())
-            val keys = vObj.keys()
-            while (keys.hasNext()) {
-                val k = keys.next()
-                map[k] = vObj.getLong(k)
-            }
-            mmsVocab = map
-
-            val env = ortEnv ?: OrtEnvironment.getEnvironment().also { ortEnv = it }
-            val opts = OrtSession.SessionOptions()
-            opts.setIntraOpNumThreads(2)
-            try {
-                mmsSession = env.createSession(onnxFile.absolutePath, opts)
-                mmsAsmReady = mmsVocab.isNotEmpty()
-            } finally {
-                opts.close()
-            }
-        }
-    }
-
     fun speakEnglish(text: String) {
         val clean = text.trim()
         if (clean.isEmpty()) return
@@ -218,7 +172,12 @@ class VoiceBridge(context: Context) {
         executor.execute {
             val label = langLabel ?: ""
             if ("asm_Beng" in label) {
-                if (mmsAsmReady && speakWithMmsAsm(clean)) return@execute
+                val voiceKey = if (assameseIsMaleVoice) "male" else "female"
+                val synth = indicTinyAs.synthesize(clean, voiceKey, assameseSpeechSpeed)
+                if (synth != null && synth.first.isNotEmpty()) {
+                    playPcm(synth.first, synth.second, applyPlaybackSpeed = false)
+                    return@execute
+                }
                 if (!fallbackReady) return@execute
                 val tts = fallbackTts ?: return@execute
                 val asRes = tts.setLanguage(Locale("as", "IN"))
@@ -256,53 +215,6 @@ class VoiceBridge(context: Context) {
             tts.setSpeechRate(assameseSpeechSpeed)
             tts.setPitch(if (assameseIsMaleVoice) 0.85f else 1.20f)
             tts.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "indic_sidecar_tts")
-        }
-    }
-
-    private fun speakWithMmsAsm(text: String): Boolean {
-        val env = ortEnv ?: return false
-        val session = mmsSession ?: return false
-        val norm = Normalizer.normalize(text.trim(), Normalizer.Form.NFC)
-        val rawIds = ArrayList<Long>(norm.length)
-        for (ch in norm) {
-            val s = ch.toString()
-            val id = mmsVocab[s] ?: mmsVocab[" "] ?: continue
-            rawIds.add(id)
-        }
-        if (rawIds.isEmpty()) return false
-
-        val finalIds = if (mmsAddBlank) {
-            LongArray(rawIds.size * 2 + 1) { idx ->
-                if (idx % 2 == 0) mmsPadId else rawIds[idx / 2]
-            }
-        } else {
-            rawIds.toLongArray()
-        }
-        val mask = LongArray(finalIds.size) { 1L }
-
-        var idsTensor: OnnxTensor? = null
-        var maskTensor: OnnxTensor? = null
-        var result: OrtSession.Result? = null
-        return try {
-            idsTensor = OnnxTensor.createTensor(env, LongBuffer.wrap(finalIds), longArrayOf(1L, finalIds.size.toLong()))
-            maskTensor = OnnxTensor.createTensor(env, LongBuffer.wrap(mask), longArrayOf(1L, mask.size.toLong()))
-            result = session.run(mapOf("input_ids" to idsTensor, "attention_mask" to maskTensor))
-            val raw = result.get(0).value
-            val samples: FloatArray = when (raw) {
-                is FloatArray -> raw
-                is Array<*> -> (raw.firstOrNull() as? FloatArray) ?: FloatArray(0)
-                else -> FloatArray(0)
-            }
-            if (samples.isEmpty()) false else {
-                playPcm(samples, mmsSampleRate, applyPlaybackSpeed = true)
-                true
-            }
-        } catch (_: Throwable) {
-            false
-        } finally {
-            runCatching { result?.close() }
-            runCatching { idsTensor?.close() }
-            runCatching { maskTensor?.close() }
         }
     }
 
@@ -492,7 +404,7 @@ class VoiceBridge(context: Context) {
     fun shutdown() {
         stopActiveTrack()
         runCatching { ortSession?.close() }
-        runCatching { mmsSession?.close() }
+        indicTinyAs.reset()
         runCatching { ortEnv?.close() }
         fallbackTts?.stop()
         fallbackTts?.shutdown()

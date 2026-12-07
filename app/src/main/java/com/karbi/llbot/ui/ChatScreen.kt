@@ -45,7 +45,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
     val state by viewModel.uiState.collectAsState()
     val onnxState by viewModel.onnxState.collectAsState()
     val paradeeState by viewModel.paradeeState.collectAsState()
-    val mmsAsmState by viewModel.mmsAsmState.collectAsState()
+    val indicTinyAsState by viewModel.indicTinyAsState.collectAsState()
     var inputText by remember { mutableStateOf("") }
     var showHybridDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
@@ -53,7 +53,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
     var showSideLangDialog by remember { mutableStateOf(false) }
     var showRemoveOnnxDialog by remember { mutableStateOf(false) }
     var showRemoveParadeeDialog by remember { mutableStateOf(false) }
-    var showRemoveMmsAsmDialog by remember { mutableStateOf(false) }
+    var showRemoveIndicTinyAsDialog by remember { mutableStateOf(false) }
     var apiKeyDraft by remember { mutableStateOf(state.geminiApiKey) }
     var indicUrlDraft by remember { mutableStateOf(state.indicTransUrl) }
     var sideOfflineDraft by remember { mutableStateOf(state.sideOfflineOnly) }
@@ -82,6 +82,23 @@ fun ChatScreen(viewModel: ChatViewModel) {
         }
     }
 
+    if (showRemoveIndicTinyAsDialog) {
+        AlertDialog(
+            onDismissRequest = { showRemoveIndicTinyAsDialog = false },
+            title = { Text("Remove Assamese Voice?") },
+            text = { Text("This will delete the 91 MB Indic Tiny TTS Assamese neural voice (Female & Male) from your device.") },
+            confirmButton = {
+                TextButton(
+                    onClick = { viewModel.deleteIndicTinyAsVoice(); showRemoveIndicTinyAsDialog = false },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) { Text("Remove") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRemoveIndicTinyAsDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
     if (showRemoveParadeeDialog) {
         AlertDialog(
             onDismissRequest = { showRemoveParadeeDialog = false },
@@ -95,23 +112,6 @@ fun ChatScreen(viewModel: ChatViewModel) {
             },
             dismissButton = {
                 TextButton(onClick = { showRemoveParadeeDialog = false }) { Text("Cancel") }
-            }
-        )
-    }
-
-    if (showRemoveMmsAsmDialog) {
-        AlertDialog(
-            onDismissRequest = { showRemoveMmsAsmDialog = false },
-            title = { Text("Remove Assamese MMS-TTS?") },
-            text = { Text("This will delete the 28.3 MB Meta MMS-TTS Assamese neural voice from your device.") },
-            confirmButton = {
-                TextButton(
-                    onClick = { viewModel.deleteMmsAsmVoice(); showRemoveMmsAsmDialog = false },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                ) { Text("Remove") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showRemoveMmsAsmDialog = false }) { Text("Cancel") }
             }
         )
     }
@@ -288,17 +288,17 @@ fun ChatScreen(viewModel: ChatViewModel) {
                             Button(onClick = { viewModel.downloadParadeeVoice() }, modifier = Modifier.fillMaxWidth()) { Text("Retry Paradee-8M (8.5 MB)") }
                         }
                     }
-                    when (val ms = mmsAsmState) {
+                    when (val asState = indicTinyAsState) {
                         is VoiceDownloadState.NotDownloaded -> Button(
-                            onClick = { viewModel.downloadMmsAsmVoice() },
+                            onClick = { viewModel.downloadIndicTinyAsVoice() },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Download Assamese Voice (MMS-TTS, 28.3 MB)") }
+                        ) { Text("Download Assamese Voice (Indic Tiny TTS, 91 MB)") }
                         is VoiceDownloadState.Downloading -> {
-                            Text("Downloading Assamese MMS-TTS: ${ms.percent}% (${ms.downloadedMb}/${ms.totalMb} MB)", style = MaterialTheme.typography.bodySmall)
-                            LinearProgressIndicator(progress = { ms.percent / 100f }, modifier = Modifier.fillMaxWidth())
+                            Text("Downloading Assamese TTS: ${asState.percent}% (${asState.downloadedMb}/${asState.totalMb} MB)", style = MaterialTheme.typography.bodySmall)
+                            LinearProgressIndicator(progress = { asState.percent / 100f }, modifier = Modifier.fillMaxWidth())
                         }
                         is VoiceDownloadState.Extracting -> {
-                            Text("Extracting Assamese MMS-TTS...", style = MaterialTheme.typography.bodySmall)
+                            Text("Setting up Assamese TTS...", style = MaterialTheme.typography.bodySmall)
                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         }
                         is VoiceDownloadState.Ready -> Row(
@@ -306,16 +306,16 @@ fun ChatScreen(viewModel: ChatViewModel) {
                             horizontalArrangement = Arrangement.SpaceBetween,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Assamese MMS-TTS Ready", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                            TextButton(onClick = { showRemoveMmsAsmDialog = true }) { Text("Remove (28.3 MB)") }
+                            Text("Assamese Indic Tiny TTS Ready (as_F & as_M)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            TextButton(onClick = { showRemoveIndicTinyAsDialog = true }) { Text("Remove (91 MB)") }
                         }
                         is VoiceDownloadState.Error -> {
-                            Text("MMS-TTS error: ${ms.message}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                            Button(onClick = { viewModel.downloadMmsAsmVoice() }, modifier = Modifier.fillMaxWidth()) { Text("Retry Assamese MMS-TTS (28.3 MB)") }
+                            Text("Assamese TTS error: ${asState.message}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                            Button(onClick = { viewModel.downloadIndicTinyAsVoice() }, modifier = Modifier.fillMaxWidth()) { Text("Retry Assamese TTS (91 MB)") }
                         }
                     }
                     Text(
-                        "Paradee-8M v1.3 (Apache 2.0) • Meta MMS-TTS asm (CC-BY-NC 4.0)",
+                        "Paradee-8M v1.3 (Apache 2.0) • Indic Tiny TTS Assamese (CC-BY-4.0 / MIT)",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -340,7 +340,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Assamese Voice (MMS-TTS) — Gender & Speed",
+                        "Assamese Voice (Indic Tiny TTS: as_F / as_M)",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -724,7 +724,7 @@ private fun MessageBubble(msg: ChatMessage, onSpeak: (String) -> Unit, onSpeakIn
                 if (!msg.isUser) {
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Beta (can make mistakes): Still learning Karbi from checked references; companion Indic translations & TTS are AI-generated.",
+                        text = "Beta (can make mistakes): Still learning Karbi language from checked references; companion Indic translations & TTS are AI-generated.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
                     )

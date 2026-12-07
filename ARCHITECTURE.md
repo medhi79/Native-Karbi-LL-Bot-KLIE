@@ -23,7 +23,7 @@ MeaningFrame (SOV, Tense, Polarity, Aspect, Modals)                ├─► 2. 
 Arbiter (4 Deterministic Modules)                                  └─► 5. Optional Online Colab Endpoint
   1. VerifiedDialogueModule                                        │
   2. KlieTemplateModule                                            ▼
-  3. GrammarComposerModule                                 Side Translation + TTS (MMS-TTS / Android)
+  3. GrammarComposerModule                                 Side Translation + TTS (Indic Tiny TTS / Android)
   4. ScenarioTutorModule
         │
         ├──► Valid Karbi Output + ModuleTrace ("How It Built This")
@@ -67,8 +67,8 @@ When a companion language (`SideLanguage != OFF`) is selected:
 | Target Language | Primary (If Downloaded) | Fallback 1 | Fallback 2 |
 | :--- | :--- | :--- | :--- |
 | **Hills Karbi / English** | **Paradee-8M v1.3** (`8.5 MB` INT8 ONNX, 24 kHz, Karbi→IPA phonemizer, `hf_alpha` Female / `hm_omega` Male) | Android `TextToSpeech` (`en-IN`) | Android `TextToSpeech` (`en-US`) |
-| **Assamese (`asm_Beng`)** | **Meta MMS-TTS asm** (`28.3 MB` INT8 VITS ONNX, 16 kHz, `PlaybackParams` speed & pitch) | Android `TextToSpeech` (`as-IN`) | Assamese-phonology Devanagari adaptation via `hi-IN` (never `bn-IN`) |
+| **Assamese (`asm_Beng`)** | **Indic Tiny TTS Assamese** (`91 MB` 3-graph Matcha+Vocos ONNX, 24 kHz, native `as_F` Female / `as_M` Male) | Android `TextToSpeech` (`as-IN`) | Assamese-phonology Devanagari adaptation via `hi-IN` (never `bn-IN`) |
 | **Other Indic Languages** | Android `TextToSpeech` (locale-matched: `hi-IN`, `bn-IN`, `mr-IN`, `ta-IN`, `ne-NP`, `sa-IN`) | Android `TextToSpeech` (`hi-IN`) | — |
 
-- **Speech Speed (`0.75x`, `0.95x`, `1.15x`)** and **Voice Gender (`Female` / `Male`)** are persisted in `SharedPreferences` and applied uniformly across Paradee-8M, MMS-TTS (`PlaybackParams`), and Android `TextToSpeech`.
+- Separate **Speech Speed (`0.75x`, `0.95x`, `1.15x`)** and **Voice Gender (`Female` / `Male`)** controls for Karbi and Assamese are persisted in `SharedPreferences` and applied natively to Paradee-8M, Indic Tiny TTS (`as_F`/`as_M` + `length_scale`), and Android `TextToSpeech`.
 - Deleting any downloaded neural model requires explicit confirmation via an `AlertDialog` warning.

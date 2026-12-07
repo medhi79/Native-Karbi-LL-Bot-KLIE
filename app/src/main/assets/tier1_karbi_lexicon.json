@@ -20811,5 +20811,33 @@
       "food"
     ],
     "tier": 1
+  },
+  {
+    "id": "lex_1597",
+    "english": "game",
+    "karbi": "kapathu",
+    "assamese": "খেল",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "tier1_reference",
+      "noun"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "lex_1598",
+    "english": "story",
+    "karbi": "tomo",
+    "assamese": "সাধু",
+    "pos": "NOUN",
+    "transitivity": "NONE",
+    "negForm": "",
+    "semanticTags": [
+      "tier1_reference",
+      "noun"
+    ],
+    "tier": 1
   }
 ]
