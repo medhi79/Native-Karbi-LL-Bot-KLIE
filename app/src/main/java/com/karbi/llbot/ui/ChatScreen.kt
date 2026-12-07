@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.*
@@ -34,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.karbi.llbot.model.AppTheme
 import com.karbi.llbot.model.ChatMessage
+import com.karbi.llbot.model.SideLanguage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,7 +45,9 @@ fun ChatScreen(viewModel: ChatViewModel) {
     var showHybridDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
+    var showSideLangDialog by remember { mutableStateOf(false) }
     var apiKeyDraft by remember { mutableStateOf(state.geminiApiKey) }
+    var indicUrlDraft by remember { mutableStateOf(state.indicTransUrl) }
     val listState = rememberLazyListState()
     val quickChips = listOf("I ate rice yesterday.", "Did you remember me?", "Is there school tomorrow", "Where do we eat lunch now.")
 
@@ -67,6 +71,60 @@ fun ChatScreen(viewModel: ChatViewModel) {
                 viewModel.sendMessage(spoken)
             }
         }
+    }
+
+    if (showSideLangDialog) {
+        AlertDialog(
+            onDismissRequest = { showSideLangDialog = false },
+            title = { Text("Companion Language (Optional)") },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        "English → Karbi always remains default. Pick one extra language to display side-by-side:",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    SideLanguage.entries.forEach { lang ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            RadioButton(
+                                selected = state.sideLanguage == lang,
+                                onClick = {
+                                    viewModel.setSideLanguage(lang, indicUrlDraft)
+                                }
+                            )
+                            TextButton(onClick = {
+                                viewModel.setSideLanguage(lang, indicUrlDraft)
+                            }) {
+                                Text(lang.label)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    OutlinedTextField(
+                        value = indicUrlDraft,
+                        onValueChange = { indicUrlDraft = it },
+                        label = { Text("IndicTrans2 Colab /translate URL") },
+                        placeholder = { Text("https://...trycloudflare.com/translate") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.setSideLanguage(state.sideLanguage, indicUrlDraft)
+                    showSideLangDialog = false
+                }) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSideLangDialog = false }) { Text("Close") }
+            }
+        )
     }
 
     if (showThemeDialog) {
@@ -179,10 +237,21 @@ fun ChatScreen(viewModel: ChatViewModel) {
                             maxLines = 1
                         )
                         val modeLabel = if (state.hybridSmartEnglishEnabled) "Hybrid" else "Offline"
-                        Text("$modeLabel • ${state.languageMode.name}", style = MaterialTheme.typography.labelSmall)
+                        val sideTag = if (state.sideLanguage != SideLanguage.OFF) " • +${state.sideLanguage.shortName}" else ""
+                        Text("$modeLabel • ${state.languageMode.name}$sideTag", style = MaterialTheme.typography.labelSmall)
                     }
                 },
                 actions = {
+                    IconButton(onClick = {
+                        indicUrlDraft = state.indicTransUrl
+                        showSideLangDialog = true
+                    }) {
+                        Icon(
+                            imageVector = Icons.Default.Translate,
+                            contentDescription = "Side Language",
+                            tint = if (state.sideLanguage != SideLanguage.OFF) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     IconButton(onClick = { showThemeDialog = true }) {
                         Icon(Icons.Default.Palette, contentDescription = "Change Theme")
                     }
@@ -335,6 +404,16 @@ private fun MessageBubble(msg: ChatMessage, onSpeak: (String) -> Unit) {
                 msg.secondaryText?.let {
                     Spacer(Modifier.height(4.dp))
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (!msg.sideTranslation.isNullOrBlank() && !msg.sideLangLabel.isNullOrBlank()) {
+                    Spacer(Modifier.height(6.dp))
+                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "${msg.sideLangLabel}: ${msg.sideTranslation}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
                 msg.trace?.let { trace ->
                     Spacer(Modifier.height(4.dp))

@@ -12,6 +12,7 @@ import com.karbi.llbot.model.*
 import com.karbi.llbot.modules.GrammarComposerModule
 import com.karbi.llbot.modules.KlieTemplateModule
 import com.karbi.llbot.modules.ScenarioTutorModule
+import com.karbi.llbot.modules.IndicSidecarClient
 import com.karbi.llbot.modules.VerifiedDialogueModule
 import com.karbi.llbot.understanding.EnglishAnalyzer
 import com.karbi.llbot.understanding.HybridLlmFrameParser
@@ -34,6 +35,8 @@ data class ChatUiState(
     val appTheme: AppTheme = AppTheme.KARBI_HILLS,
     val hybridSmartEnglishEnabled: Boolean = false,
     val geminiApiKey: String = "",
+    val sideLanguage: SideLanguage = SideLanguage.OFF,
+    val indicTransUrl: String = "",
     val activeScenario: String = "Free Chat"
 )
 
@@ -55,6 +58,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         )
     )
     private val voice = VoiceBridge(application)
+    private val indicSidecar = IndicSidecarClient(application, repo)
 
     private val clauseConnectors = listOf(
         " and then " to " anke ", " therefore " to " lasi ",
@@ -69,7 +73,11 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             isDarkMode = prefs.getBoolean("dark_mode", false),
             appTheme = runCatching { AppTheme.valueOf(prefs.getString("app_theme", AppTheme.KARBI_HILLS.name) ?: AppTheme.KARBI_HILLS.name) }.getOrDefault(AppTheme.KARBI_HILLS),
             hybridSmartEnglishEnabled = prefs.getBoolean("hybrid_enabled", false),
-            geminiApiKey = prefs.getString("gemini_key", "") ?: ""
+            geminiApiKey = prefs.getString("gemini_key", "") ?: "",
+            sideLanguage = runCatching {
+                SideLanguage.valueOf(prefs.getString("side_language", SideLanguage.OFF.name) ?: SideLanguage.OFF.name)
+            }.getOrDefault(SideLanguage.OFF),
+            indicTransUrl = prefs.getString("indictrans_url", "") ?: ""
         )
     )
     val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
@@ -110,7 +118,9 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                             primaryText = o.optString("primaryText", ""),
                             secondaryText = if (o.isNull("secondaryText")) null else o.optString("secondaryText"),
                             detectedTag = if (o.isNull("detectedTag")) null else o.optString("detectedTag"),
-                            trace = trace
+                            trace = trace,
+                            sideLangLabel = if (o.isNull("sideLangLabel")) null else o.optString("sideLangLabel"),
+                            sideTranslation = if (o.isNull("sideTranslation")) null else o.optString("sideTranslation")
                         )
                     )
                 }
@@ -128,6 +138,8 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 put("primaryText", m.primaryText)
                 put("secondaryText", m.secondaryText)
                 put("detectedTag", m.detectedTag)
+                put("sideLangLabel", m.sideLangLabel)
+                put("sideTranslation", m.sideTranslation)
                 m.trace?.let { t ->
                     put("trace", JSONObject().apply {
                         put("winningModule", t.winningModule)
@@ -177,7 +189,21 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 LanguageMode.ENGLISH_PROMPT -> reply.englishGloss to reply.karbiText
                 else -> reply.karbiText to reply.englishGloss
             }
-            val botMsg = ChatMessage(UUID.randomUUID().toString(), false, primary, secondary, trace = reply.trace)
+            val activeSide = _uiState.value.sideLanguage
+            val sideOut = if (activeSide != SideLanguage.OFF && lang != InputLanguage.KARBI) {
+                indicSidecar.translate(trimmed, activeSide, _uiState.value.indicTransUrl)
+            } else {
+                null
+            }
+            val botMsg = ChatMessage(
+                id = UUID.randomUUID().toString(),
+                isUser = false,
+                primaryText = primary,
+                secondaryText = secondary,
+                trace = reply.trace,
+                sideLangLabel = if (sideOut != null) activeSide.label else null,
+                sideTranslation = sideOut
+            )
             _uiState.update {
                 val updated = it.messages + botMsg
                 saveHistory(updated)
@@ -228,6 +254,15 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         return arbiter.decide(offlineParser.analyze(text, lang), memory)
+    }
+
+    fun setSideLanguage(language: SideLanguage, indicUrl: String) {
+        val cleanUrl = indicUrl.trim()
+        prefs.edit()
+            .putString("side_language", language.name)
+            .putString("indictrans_url", cleanUrl)
+            .apply()
+        _uiState.update { it.copy(sideLanguage = language, indicTransUrl = cleanUrl) }
     }
 
     fun setHybridSmartEnglish(enabled: Boolean, apiKey: String) {

@@ -8,6 +8,19 @@ enum class Aspect { SIMPLE, COMPLETED_PAST, PRESENT_PERFECT, PAST_CONTINUOUS, PR
 enum class ModalType { NONE, CAN, MUST }
 enum class InputLanguage { ENGLISH, KARBI, MIXED, UNKNOWN }
 enum class LanguageMode { AUTO, KARBI_FIRST, ENGLISH_PROMPT }
+
+enum class SideLanguage(val code: String, val shortName: String, val label: String) {
+    OFF("", "Off", "Off (Karbi Only)"),
+    ASSAMESE("asm_Beng", "Assamese", "Assamese (asm_Beng)"),
+    BODO("brx_Deva", "Bodo", "Bodo (brx_Deva)"),
+    HINDI("hin_Deva", "Hindi", "Hindi (hin_Deva)"),
+    BENGALI("ben_Beng", "Bengali", "Bengali (ben_Beng)"),
+    MANIPURI("mni_Mtei", "Manipuri", "Manipuri (mni_Mtei)"),
+    NEPALI("npi_Deva", "Nepali", "Nepali (npi_Deva)"),
+    SANSKRIT("san_Deva", "Sanskrit", "Sanskrit (san_Deva)"),
+    MARATHI("mar_Deva", "Marathi", "Marathi (mar_Deva)"),
+    TAMIL("tam_Taml", "Tamil", "Tamil (tam_Taml)")
+}
 enum class AppTheme(val label: String, val swatchHex: Long) {
     KARBI_HILLS("Karbi Hills", 0xFF2E7D32),
     INDIGO("Indigo Classic", 0xFF3949AB),
@@ -126,5 +139,7 @@ data class ChatMessage(
     val primaryText: String,
     val secondaryText: String? = null,
     val detectedTag: String? = null,
-    val trace: ModuleTrace? = null
+    val trace: ModuleTrace? = null,
+    val sideLangLabel: String? = null,
+    val sideTranslation: String? = null
 )
