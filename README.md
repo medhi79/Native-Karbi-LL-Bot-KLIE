@@ -1,97 +1,79 @@
 # Native Karbi LL-Bot (KLIE)
 
-An offline-first, grammar-aware **Hills Karbi (`mjw`) Language Learning & Translation Bot** built natively for Android in **Kotlin + Jetpack Compose**, powered by the **Karbi Linguistic Intelligence Engine (KLIE)** and offline **[Paradee-8M v1.3](https://huggingface.co/sahilmahendrakar/Paradee-8M-v1.3)** neural voice synthesis.
+A modular, **zero-hallucination** Android translation and language-learning assistant for **Modern Hills Karbi** (`mjw`), paired with an isolated **IndicTrans2 200M** companion sidecar for **9 Indian languages** and optional post-install **on-device neural TTS** (`Paradee-8M v1.3` and `Meta MMS-TTS`).
 
 ---
 
-## Download
-Grab the latest ready-to-install Android APK directly from the **[Releases](../../releases/latest)** page (`Native Karbi LL-Bot (KLIE).apk`). Every push to `main` automatically builds and publishes a new versioned `v1.0.<build>` release with the offline Paradee-8M voice model pre-bundled.
+## Core Guarantees
 
----
+1. **Zero-Hallucination Hills Karbi (Fail-Closed RBMT)**
+   - Every Hills Karbi output is constructed deterministically from **Tier-1 verified lexicon entries**, **verified sentence pairs**, **induced morphological templates**, and **approved SOV grammar rules**.
+   - If an input contains out-of-vocabulary concepts that cannot be safely composed, the engine **fails closed** with `"Not able to translate due to lack of data"` and logs the missing lexical gap locally.
+   - **No raw third-party textbooks, PDFs, or spreadsheets** are bundled in this repository or the APK—only structured, distilled grammar tables and verified Tier-1 JSON assets.
 
-## Why KLIE?
-Instead of relying on a black-box neural LLM that hallucinates Karbi words or requires millions of parallel sentences, **Native Karbi LL-Bot (KLIE)** models how humans learn a language: studying verified vocabulary, recognizing sentence patterns, and applying explicit school-book Hills Karbi grammar rules to compose and explain brand-new sentences.
+2. **Strict IndicTrans2 Sidecar Isolation**
+   - **English → Hills Karbi** is always the default primary output.
+   - Users may optionally enable **one** companion Indic language at a time (`asm_Beng`, `brx_Deva`, `hin_Deva`, `ben_Beng`, `mni_Mtei`, `npi_Deva`, `san_Deva`, `mar_Deva`, `tam_Taml`) without ever altering or polluting the Karbi output.
 
-### Verified Knowledge Base Included
-| Dataset | Count | Role in KLIE |
-| :--- | :---: | :--- |
-| **Tier-1 Modern Hills Karbi Lexicon** | **1,582** | Active teacher-verified & textbook vocabulary (*Ne Pi Alam* Class IV, *Karbi Lamtasam*, *Hunmili* School Grammar, *Lamchor*) with `/`, `,`, `;` synonym indexing and 2-word noun phrases (`goat meat` → `bi'ok`) |
-| **Verified Sentences & Dialogues** | **1,214** | Exact & high-similarity verified translations |
-| **KLIE Induced Sentence Templates** | **232** | Reusable slot frames auto-extracted from verified sentences |
-| **Approved Grammar Rules** | **121** | Hills Karbi *Lamkuru Aron* morphology & syntax rules |
-| **Tier-2 Historical Archive (1878)** | **2,744** | Strictly quarantined read-only archive; blocked from active generation |
-
----
-
-## 3-Layer KLIE + Offline Voice Architecture
-
-```text
-[User Input: Typing or Voice (Mic)]
-                │
-                ▼
-  ┌────────────────────────────────────────────────────────┐
-  │  Layer 1 — Pure Offline Classical English/Karbi Parser │
-  │  • Input language detection (English / Karbi / Mixed)  │
-  │  • Contraction expansion & silent-e lemmatization      │
-  │  • 2-word Tier-1 phrase matching (objects, subjects,   │
-  │    from/for/by/with clauses)                           │
-  │  • Extracts MeaningFrame (Subject, Verb, Object,       │
-  │    Tense/Aspect, Mood, Polarity, Modals, Prepositions) │
-  └──────────────────────────┬─────────────────────────────┘
-                             │ (Only if enabled & Layer 1 misses)
-                             ▼
-  ┌────────────────────────────────────────────────────────┐
-  │  Layer 2 — Optional Hybrid Smart English Parser        │
-  │  • Parses messy, typo-heavy, or idiomatic English      │
-  │    strictly into MeaningFrame JSON                     │
-  │  • NEVER outputs or invents Karbi words                │
-  └──────────────────────────┬─────────────────────────────┘
-                             │
-                             ▼
-  ┌────────────────────────────────────────────────────────┐
-  │  Layer 3 — Deterministic KLIE Karbi Realizer & Arbiter │
-  │  1. VerifiedDialogueModule  (Exact, >=88%, Tier-1)     │
-  │  2. KlieTemplateModule      (232 Induced Frames)       │
-  │  3. GrammarComposerModule   (SVO -> SOV, -lo/-bom/-ji, │
-  │     onset-reduplicated negation, -ri prohibitive,      │
-  │     ne-/nang-/a- possessives, classifiers, along/arlo/ │
-  │     aphan/pen/pensi, multi-clause lapen/anke/bonta)    │
-  │  4. ScenarioTutorModule & Honest Fallback + Gap Logger │
-  │  • Arbiter enforces Tier-1 purity (blocks Tier-2)      │
-  └──────────────────────────┬─────────────────────────────┘
-                             │
-                             ▼
-  ┌────────────────────────────────────────────────────────┐
-  │  Offline Neural Voice Layer (VoiceBridge)              │
-  │  • Deterministic Hills Karbi -> Kokoro IPA phonemizer  │
-  │    (ph/th/kh, ng, ch, glottal stops, pure vowels)      │
-  │  • Paradee-8M v1.3 int8 ONNX (8.5 MB, 24 kHz, hf_alpha)│
-  │    running locally via ONNX Runtime Android            │
-  │  • Automatic Android TextToSpeech fallback             │
-  └──────────────────────────┬─────────────────────────────┘
-                             │
-                             ▼
-  [Hills Karbi Reply + English Gloss + "How It Built This" Trace + Audio]
-```
+3. **Lightweight APK + Optional Post-Install Neural Models**
+   - The base APK stays compact by downloading large neural models **on demand** into private app storage (`filesDir`), with progress bars and confirmation warnings before removal:
+     - **IndicTrans2 En–Indic 200M INT8 ONNX (`218.7 MB`)**: Offline neural translation for all 9 companion Indic languages.
+     - **Paradee-8M v1.3 (`8.5 MB`)**: Ultra-fast offline neural TTS (distilled from Kokoro-82M) for Karbi/English/Hindi phonetics with native **Female (`hf_alpha`)** and **Male (`hm_omega`)** voices.
+     - **Meta MMS-TTS Assamese INT8 ONNX (`28.3 MB`)**: Native offline Assamese VITS neural voice.
 
 ---
 
 ## Key Features
-* **100% Offline Translation & Voice:** Deterministic KLIE translation (<15 ms, zero LLM hallucination) paired with local **Paradee-8M v1.3** ONNX speech synthesis (24 kHz, no internet required).
-* **Transparent Grammar Trace:** Expand **"How It Built This"** under any reply to inspect the winning module, Tier-1 roots, and Hills Karbi grammar rules applied.
-* **Voice Input & Per-Message Audio Replay:** Speak via the Mic button to translate, and tap the speaker icon on any chat bubble to hear it again.
-* **8 Chat Themes + Day/Night Mode:** Choose from **Karbi Hills**, **Indigo Classic**, **Warm Terracotta**, **Ocean Teal**, **Sunset Amber**, **Royal Plum**, **Rose Blossom**, and **Slate Minimal**—applied cleanly to the chat conversation while keeping a matching white/dark header and footer and a slim bottom composer.
-* **Persistent Chat History & Safe Clearing:** Conversations save automatically across sessions with a confirmation dialog before clearing.
-* **Zero Hallucination & Closed-Loop Gap Logging:** Never invents unverified Karbi—stops cleanly and logs missing Tier-1 roots for teacher verification.
+
+- **Offline-First Karbi RBMT Engine**: Multi-clause splitting (`and then`, `therefore`, `but`, `although`, `then`, `so`), English morphology analyzer (`EnglishAnalyzer.kt`), deterministic `Arbiter`, and expandable **"How It Built This"** module trace on every reply.
+- **9 Companion Indic Languages**: Assamese (`asm_Beng`), Bodo (`brx_Deva`), Hindi (`hin_Deva`), Bengali (`ben_Beng`), Manipuri (`mni_Mtei`), Nepali (`npi_Deva`), Sanskrit (`san_Deva`), Marathi (`mar_Deva`), and Tamil (`tam_Taml`).
+- **4-Tier Sidecar Resolution**: Instant offline Assamese dictionary (`2,212+` entries) → offline starter packs → persistent learned cache (`indic_learned_cache.json`) → on-device INT8 ONNX (`OnnxIndicEngine.kt`) → optional Colab/HTTP endpoint.
+- **Voice & Accessibility Controls**:
+  - **Speech Speed**: `0.75x`, `0.95x`, `1.15x` across Paradee-8M, MMS-TTS, and Android TTS.
+  - **Voice Gender**: **Female / Male** toggle for both Karbi (`hf_alpha` / `hm_omega`) and Assamese (pitch-adapted `PlaybackParams`).
+  - **Assamese Phonology Fallback**: Never falls back to Bengali (`bn-IN`) for Assamese speech; adapts Assamese phonology (`ৰ`, `ৱ`, `চ/ছ`, `জ/য`, `শ/ষ/স`) when native `as-IN` TTS is unavailable.
+- **Customizable UI**: 8 curated themes + Day/Night mode, speech-to-text mic input (`en-IN`), quick-test chips, and persistent local chat history.
 
 ---
 
-## Project Structure
-* `app/src/main/java/com/karbi/llbot/understanding/` — Language detector, Layer-1 `EnglishAnalyzer` (with 2-word phrase matching), `KarbiAnalyzer`, and optional Layer-2 `HybridLlmFrameParser`.
-* `app/src/main/java/com/karbi/llbot/data/` — `KarbiRepository` loading Tier-1 lexicon (`/`, `,`, `;` gloss indexing), verified sentences, KLIE templates, grammar rules, and quarantined Tier-2 archive.
-* `app/src/main/java/com/karbi/llbot/modules/` — Competing reply modules (`VerifiedDialogueModule`, `KlieTemplateModule`, `GrammarComposerModule`, `ScenarioTutorModule`, `FallbackModule`).
-* `app/src/main/java/com/karbi/llbot/arbiter/` — Candidate scoring and Tier-1 purity verifier.
-* `app/src/main/java/com/karbi/llbot/memory/` — Session memory and `GapLogger`.
-* `app/src/main/java/com/karbi/llbot/voice/` — Offline `VoiceBridge` running **Paradee-8M v1.3** via ONNX Runtime + Karbi-to-IPA phonemizer with Android TTS fallback.
-* `app/src/main/java/com/karbi/llbot/ui/` — Jetpack Compose Material 3 interface (`ChatScreen`, `ChatViewModel`) with 8 chat themes, Day/Night toggle, voice input, and persistent history.
-* `.github/workflows/build-apk.yml` — Automated GitHub Actions pipeline that downloads `paradee_int8.onnx` + `config.json`, compiles the Android APK, and publishes a versioned **Latest** release.
+## Repository Structure
+
+```text
+Native-Karbi-LL-Bot-KLIE/
+├── .github/workflows/           # Automated Android APK CI/CD build
+├── app/
+│   ├── build.gradle.kts         # Jetpack Compose + ONNX Runtime Android 1.32.0
+│   └── src/main/
+│       ├── assets/              # Structured Tier-1 Karbi JSONs & offline Assamese dictionary
+│       └── java/com/karbi/llbot/
+│           ├── arbiter/         # Deterministic candidate scoring & fail-closed Arbiter
+│           ├── data/            # KarbiRepository (in-memory indexed asset loader)
+│           ├── memory/          # SessionMemory & GapLogger
+│           ├── model/           # MeaningFrame, LexiconEntry, SideLanguage, AppTheme
+│           ├── modules/         # ReplyModules, IndicSidecarClient, OnnxModelManager, OnnxIndicEngine
+│           ├── ui/              # ChatScreen, ChatViewModel (Material 3 Compose)
+│           ├── understanding/   # InputLanguageDetector, EnglishAnalyzer, KarbiAnalyzer, HybridLlmFrameParser
+│           └── voice/           # VoiceBridge, VoiceModelManager (Paradee-8M + MMS-TTS + Android TTS)
+├── ARCHITECTURE.md              # Detailed system & data-flow architecture
+├── MIT_LICENSE_INDICTRANS2.txt  # MIT License notice for AI4Bharat IndicTrans2 200M
+└── README.md
+```
+
+---
+
+## Building the APK
+
+1. **GitHub Actions (Recommended)**: Push to `main`; the included workflow builds and attaches the release/debug APK automatically.
+2. **Local / Android Studio**:
+   ```bash
+   ./gradlew assembleDebug
+   ```
+   Requires **JDK 17**, **Android SDK 35**, and `minSdk 26`.
+
+---
+
+## Licenses & Attributions
+
+- **IndicTrans2 En–Indic 200M (`ai4bharat/indictrans2-en-indic-dist-200M`)**: MIT License — Copyright © AI4Bharat (see `MIT_LICENSE_INDICTRANS2.txt`).
+- **Paradee-8M v1.3 (`sahilmahendrakar/Paradee-8M-v1.3`)**: Apache 2.0 License.
+- **Meta MMS-TTS Assamese (`facebook/mms-tts-asm`)**: CC-BY-NC 4.0 License (non-commercial use).

@@ -892,7 +892,7 @@
     "english": "What is your name?",
     "karbi": "Nang men kopi?",
     "assamese": "",
-    "intent": "LAM CHILI I Q&A (p. 30)",
+    "intent": "Tier-1 Dialogue Q&A (p. 30)",
     "source": "kldb_dialogues"
   },
   {
@@ -900,7 +900,7 @@
     "english": "What is the price of the book?",
     "karbi": "Kitap anam koan?",
     "assamese": "",
-    "intent": "LAM CHILI I Q&A (p. 30)",
+    "intent": "Tier-1 Dialogue Q&A (p. 30)",
     "source": "kldb_dialogues"
   },
   {
@@ -908,7 +908,7 @@
     "english": "That is five rupees.",
     "karbi": "Lake sika pho.",
     "assamese": "",
-    "intent": "LAM CHILI I Q&A (p. 30)",
+    "intent": "Tier-1 Dialogue Q&A (p. 30)",
     "source": "kldb_dialogues"
   },
   {
@@ -916,7 +916,7 @@
     "english": "Respect the elders.",
     "karbi": "Kethe aphan man pinang.",
     "assamese": "",
-    "intent": "LAM CHILI I Imperative (p. 32)",
+    "intent": "Tier-1 Dialogue Imperative (p. 32)",
     "source": "kldb_dialogues"
   },
   {
@@ -924,7 +924,7 @@
     "english": "Do not drink alcohol.",
     "karbi": "Hor jun nangne.",
     "assamese": "",
-    "intent": "LAM CHILI I Prohibitive (p. 32)",
+    "intent": "Tier-1 Dialogue Prohibitive (p. 32)",
     "source": "kldb_dialogues"
   },
   {
@@ -932,7 +932,7 @@
     "english": "I do this work.",
     "karbi": "Laso asai ne si keklem.",
     "assamese": "",
-    "intent": "Hunmili Non Hut (p. 87)",
+    "intent": "Tier-1 Reference Non Hut (p. 87)",
     "source": "kldb_dialogues"
   },
   {
@@ -940,7 +940,7 @@
     "english": "I did this work.",
     "karbi": "Laso asai ne si keklemlo.",
     "assamese": "",
-    "intent": "Hunmili Chu Hut (p. 92)",
+    "intent": "Tier-1 Reference Chu Hut (p. 92)",
     "source": "kldb_dialogues"
   },
   {
@@ -948,7 +948,7 @@
     "english": "I will do this work.",
     "karbi": "Laso asai ne klemji.",
     "assamese": "",
-    "intent": "Hunmili Mo Hut -ji (p. 98)",
+    "intent": "Tier-1 Reference Mo Hut -ji (p. 98)",
     "source": "kldb_dialogues"
   },
   {
@@ -956,7 +956,7 @@
     "english": "I shall do this work.",
     "karbi": "Laso asai ne klempo.",
     "assamese": "",
-    "intent": "Hunmili Mo Hut -po (p. 98)",
+    "intent": "Tier-1 Reference Mo Hut -po (p. 98)",
     "source": "kldb_dialogues"
   },
   {
@@ -4108,7 +4108,7 @@
     "english": "His father sees the child",
     "karbi": "Oso aphan apo thek'long",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4116,7 +4116,7 @@
     "english": "He looks like me",
     "karbi": "La nepen chinglijot",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4124,7 +4124,7 @@
     "english": "Khorsing is falling in sick",
     "karbi": "Khorsingke aphu keso",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4132,7 +4132,7 @@
     "english": "Sika wiped the sweat of her",
     "karbi": "Sikake ang'i chevenlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4140,7 +4140,7 @@
     "english": "Sika likes me",
     "karbi": "Sika nephan a-ning dok",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4148,7 +4148,7 @@
     "english": "all the poor people",
     "karbi": "Kiduk amonit do'an",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4156,7 +4156,7 @@
     "english": "I do not stay here",
     "karbi": "Neli dak dode",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4164,7 +4164,7 @@
     "english": "He is not poor",
     "karbi": "La kiduk kali",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4172,7 +4172,7 @@
     "english": "He loves",
     "karbi": "La aning dok",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4180,7 +4180,7 @@
     "english": "He is loving",
     "karbi": "La aning dokbom",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4188,7 +4188,7 @@
     "english": "I am loved",
     "karbi": "Nephan aning dok",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4196,7 +4196,7 @@
     "english": "I am being loved",
     "karbi": "Nephan aning dokbom",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4204,7 +4204,7 @@
     "english": "He is loved",
     "karbi": "Laphan aning dok",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4212,7 +4212,7 @@
     "english": "He is being loved",
     "karbi": "Laphan aning dokbom",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4220,7 +4220,7 @@
     "english": "I was loved",
     "karbi": "Nephan aning doklo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4228,7 +4228,7 @@
     "english": "I was being loved",
     "karbi": "Nephan aning dokbomlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4236,7 +4236,7 @@
     "english": "You are loved",
     "karbi": "Nangphan aning dok",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4244,7 +4244,7 @@
     "english": "You are being loved",
     "karbi": "Nangphan aning dokbom",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4252,7 +4252,7 @@
     "english": "He was loved",
     "karbi": "Laphan aning doklo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4260,7 +4260,7 @@
     "english": "He was being loved",
     "karbi": "Laphan aning dokbomlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4268,7 +4268,7 @@
     "english": "They will love",
     "karbi": "Latum aning dokji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4276,7 +4276,7 @@
     "english": "They will be loving",
     "karbi": "Latum aning dokbomji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4284,7 +4284,7 @@
     "english": "I shall be loved",
     "karbi": "Nephan aning dokji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4292,7 +4292,7 @@
     "english": "You will be loved",
     "karbi": "Nangphan aning dokji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4300,7 +4300,7 @@
     "english": "He will be loved",
     "karbi": "Laphan aning dokji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4308,7 +4308,7 @@
     "english": "Bird flies in the sky",
     "karbi": "Sining angsong vo ingjar",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4316,7 +4316,7 @@
     "english": "go slowly",
     "karbi": "Dam pejopejo non",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4324,7 +4324,7 @@
     "english": "It can be reached by going slowly",
     "karbi": "Dam pejo penta leji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4332,7 +4332,7 @@
     "english": "Do not eat hustily",
     "karbi": "Tongsermong pen cho nangne",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4340,7 +4340,7 @@
     "english": "All the beautiful flowers",
     "karbi": "Alon kedo amir an",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4348,7 +4348,7 @@
     "english": "All the beautiful ones",
     "karbi": "Arje keme kedo an",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4356,7 +4356,7 @@
     "english": "the clever ones",
     "karbi": "Kethek kere atum",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4364,7 +4364,7 @@
     "english": "the brave ones",
     "karbi": "Angthin kethe atum",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4372,7 +4372,7 @@
     "english": "They all went there purposedly",
     "karbi": "Alanglitum hadak dampaklo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4380,7 +4380,7 @@
     "english": "I shall go",
     "karbi": "Neli dam ikpo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4388,7 +4388,7 @@
     "english": "He will come",
     "karbi": "Alangli vang ikji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4396,7 +4396,7 @@
     "english": "I shall be there where you will get to be",
     "karbi": "Ne doji hadak konatma nang kedo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4404,7 +4404,7 @@
     "english": "The child eats whatever I do",
     "karbi": "Osota kopima ne kecho",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4412,7 +4412,7 @@
     "english": "The rat fears a house where there is a cat",
     "karbi": "Meng kedo ahemke phiju phereduk",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4420,7 +4420,7 @@
     "english": "The man who came yesterday was a doctor",
     "karbi": "Patumi kevang amonitke inut daktor",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4428,7 +4428,7 @@
     "english": "You come yourself",
     "karbi": "Nangmethangle chevang non",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4436,7 +4436,7 @@
     "english": "He went to his own village",
     "karbi": "Alangli amethang arong chedamtanglo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4444,7 +4444,7 @@
     "english": "Longki praises himself",
     "karbi": "Longki amethang aphan cherolo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4452,7 +4452,7 @@
     "english": "We discussed about the matter",
     "karbi": "Nelitum labangso alam chingvailo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4460,7 +4460,7 @@
     "english": "One should not react by himself",
     "karbi": "Emethang pen thurham nangne",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4468,7 +4468,7 @@
     "english": "Everyone should bring a knife with him",
     "karbi": "Bangphutinta nopak chevan nangji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4476,7 +4476,7 @@
     "english": "One should complete his own work",
     "karbi": "Emenasi kam chepechun nangji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4484,7 +4484,7 @@
     "english": "peel one of the mangoes",
     "karbi": "Ethebak tharve leptha",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4492,7 +4492,7 @@
     "english": "Will he / she come? (I doubt he / she will)",
     "karbi": "La vangji ma?",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4500,7 +4500,7 @@
     "english": "Will Sika be able to tell ? (I doubt she will)",
     "karbi": "Sika than thekji ma?",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4508,7 +4508,7 @@
     "english": "Will you marry him or not ?",
     "karbi": "Nang laphan dojine dodene?",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4516,7 +4516,7 @@
     "english": "Whether he would come here or not?",
     "karbi": "Alang ladak vangjine vangvene?",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4524,7 +4524,7 @@
     "english": "I came yesterday",
     "karbi": "Patumi ne vang",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4532,7 +4532,7 @@
     "english": "You come here tomorrow",
     "karbi": "Nang penap ladak vangtha",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4540,7 +4540,7 @@
     "english": "I came to you yesterday evening",
     "karbi": "Patumi arnikangsam ne vanglo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4548,7 +4548,7 @@
     "english": "Rain from the sky",
     "karbi": "Sining pensi arve kejang",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4556,7 +4556,7 @@
     "english": "Give me a shirt",
     "karbi": "Nephan choi nepitha",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4564,7 +4564,7 @@
     "english": "Khorsing is not only rich, but also clever",
     "karbi": "Khorsing keplangchot kali, akereta do",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4572,7 +4572,7 @@
     "english": "Going and going or keep going",
     "karbi": "Kedam ma kedam",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4580,7 +4580,7 @@
     "english": "Whether me or you should tell?",
     "karbi": "Ne ma nang lo kethanji?",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4588,7 +4588,7 @@
     "english": "Whereever the place you",
     "karbi": "Konat ma nang kedam",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4596,7 +4596,7 @@
     "english": "When you eat, do not sing a song",
     "karbi": "Nang an kecho ahut lun lundetri",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4604,7 +4604,7 @@
     "english": "When I was going home, my daughter was also with me",
     "karbi": "Nehem kedam ahut nesopita nelong do",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4612,7 +4612,7 @@
     "english": "When you did not come I came",
     "karbi": "Nang vangve ako ne vanglo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4620,7 +4620,7 @@
     "english": "I went there before he went",
     "karbi": "Alangli damde ako ne damlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4628,7 +4628,7 @@
     "english": "Birju would come again",
     "karbi": "Birju vang leji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4636,7 +4636,7 @@
     "english": "I go to the river to take bath",
     "karbi": "Ne lang kachingluji pusi langroi kedam",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4644,7 +4644,7 @@
     "english": "I like to come",
     "karbi": "Ne kevangji neninghang",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4652,7 +4652,7 @@
     "english": "He often comes to my home",
     "karbi": "La nehem vangvang",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4660,7 +4660,7 @@
     "english": "He used to write book",
     "karbi": "Alanglita lo toktok",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4668,7 +4668,7 @@
     "english": "They often sing songs",
     "karbi": "Alanglitum lun lunlun",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4676,7 +4676,7 @@
     "english": "Does he write books?",
     "karbi": "Alanglita lo toktok bo?",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4684,7 +4684,7 @@
     "english": "I shall go if he comes",
     "karbi": "Alangli vanglote ne dampo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4692,7 +4692,7 @@
     "english": "If you were there, I would have not been troubled",
     "karbi": "Nang do asonte ne sungsedetji apotlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4700,7 +4700,7 @@
     "english": "If I were there, I would have helped you",
     "karbi": "Ne hadak do asonte, nangphan nangrapji apotlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4708,7 +4708,7 @@
     "english": "I do not go until he comes",
     "karbi": "Alang vangvetik ne damde",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4716,7 +4716,7 @@
     "english": "You have eaten before I eat",
     "karbi": "Ne choche ako nang chodetlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4724,7 +4724,7 @@
     "english": "It is resolved that everyone would give hundred rupees",
     "karbi": "Bangphutinta pharo isi pipo pusi cherailo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4732,7 +4732,7 @@
     "english": "If you go there, you will get it",
     "karbi": "Nang hadak damte, la longdamji/po",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4740,7 +4740,7 @@
     "english": "Sarthe wouldn",
     "karbi": "Arule chonghongta Sarthe vangvelo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4748,7 +4748,7 @@
     "english": "I had to weave cloth, but I did not weave",
     "karbi": "Ne pe thak nangji apotlo, bonta ne thakthe detlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4756,7 +4756,7 @@
     "english": "Yes, we eat",
     "karbi": "Cholonang dei ho",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4764,7 +4764,7 @@
     "english": "Iam eating",
     "karbi": "Ne kecholo ho",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4772,7 +4772,7 @@
     "english": "I just tell him something",
     "karbi": "Ne laphan kethan jo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4780,7 +4780,7 @@
     "english": "If you are firm on your stand",
     "karbi": "Nangle ahokpet pulote",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4788,7 +4788,7 @@
     "english": "I did come yesterday",
     "karbi": "Patumi neli vang'ik le",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4796,7 +4796,7 @@
     "english": "Ram and Sarthe go there",
     "karbi": "Ram pen Sarthesi hadak kedam",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4804,7 +4804,7 @@
     "english": "Cut with a chopper",
     "karbi": "Nopak pensi kithu",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4812,7 +4812,7 @@
     "english": "Rain from the cloud",
     "karbi": "Inghun pensi arve kejang",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4820,7 +4820,7 @@
     "english": "It is found at Diphu",
     "karbi": "La Diphusi kelongdaIm",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4828,7 +4828,7 @@
     "english": "He also goes to market today",
     "karbi": "Alanglita pini bojar dun",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4836,7 +4836,7 @@
     "english": "only me",
     "karbi": "Ne inutvet ~ Ne inutpet",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4844,7 +4844,7 @@
     "english": "only one mango",
     "karbi": "Tharve ethevet ~ Tharve ethepet",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4852,7 +4852,7 @@
     "english": "Bird flies in the sky",
     "karbi": "Sining angsongsi vo kangjar",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4860,7 +4860,7 @@
     "english": "Where do you live at/in?",
     "karbi": "Nang konatsi kedo lo?",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4868,7 +4868,7 @@
     "english": "He is writing book",
     "karbi": "Alangli lo tokbom",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4876,7 +4876,7 @@
     "english": "He has written a book",
     "karbi": "Alangli lo tok'etlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4884,7 +4884,7 @@
     "english": "He has finished writing book",
     "karbi": "Alangli lo tok tang'etlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4892,7 +4892,7 @@
     "english": "I have finished eating rice",
     "karbi": "Ne an cho tang'etlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4900,7 +4900,7 @@
     "english": "He has been writting a book",
     "karbi": "Alangli lo tokbomlang",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4908,7 +4908,7 @@
     "english": "He lived on fruit",
     "karbi": "La thesere pensi kerenglo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4916,7 +4916,7 @@
     "english": "He had said so",
     "karbi": "Alangli lason pudet/ pudetlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4924,7 +4924,7 @@
     "english": "I had been working here before I left",
     "karbi": "Ne kedam aphrang ladak klem tekanglang",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4932,7 +4932,7 @@
     "english": "By the time you came I had almost completed eating rice",
     "karbi": "Nang kevang ahut ne an kecho tangbomlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4940,7 +4940,7 @@
     "english": "He had been saying so",
     "karbi": "Alangli lason pudetbomlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4948,7 +4948,7 @@
     "english": "The mango is just about to ripe",
     "karbi": "Tharve athe menji dokdoklo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4956,7 +4956,7 @@
     "english": "He would have written a book",
     "karbi": "Alangli lo tok'etpo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4964,7 +4964,7 @@
     "english": "He would have gone home",
     "karbi": "La hem dam'etpo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4972,7 +4972,7 @@
     "english": "By the time tomorrow he will have arrived at London",
     "karbi": "Penap labangso aporke alangli London nangle etpo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4980,7 +4980,7 @@
     "english": "He will have been writing book in future",
     "karbi": "Momota alangli lo tokbomjilang",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4988,7 +4988,7 @@
     "english": "He will have been doing work till dark",
     "karbi": "La ajo apor anta kam klembomjilang",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -4996,7 +4996,7 @@
     "english": "I show pity to John",
     "karbi": "Ne John aphan kanghon pilo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5004,7 +5004,7 @@
     "english": "The boy jumped over a dog",
     "karbi": "Oso methan apar chonjet",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5012,7 +5012,7 @@
     "english": "I often go there",
     "karbi": "Ne ahut adak pen hadak dam",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5020,7 +5020,7 @@
     "english": "He sometimes smokes ciger",
     "karbi": "La ahut pen ahut duma mong",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5028,7 +5028,7 @@
     "english": "You are poor, because of your laziness",
     "karbi": "Nang seletpik, banso athesi dukvok lo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5036,7 +5036,7 @@
     "english": "I saw you stealing, with my two eyes",
     "karbi": "Nang kachonghu, nemek hini pen nang thekdunlong",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5044,7 +5044,7 @@
     "english": "I work",
     "karbi": "Ne kam klem",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5052,7 +5052,7 @@
     "english": "I do not work",
     "karbi": "Ne kam klemkle",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5060,7 +5060,7 @@
     "english": "Sarthe is here",
     "karbi": "Sarthe ladaksi do",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5068,7 +5068,7 @@
     "english": "Sarthe is not here",
     "karbi": "Sarthe ladak ave",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5076,7 +5076,7 @@
     "english": "This is not my book",
     "karbi": "La nekitap kali",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5084,7 +5084,7 @@
     "english": "I am not eating rice",
     "karbi": "Ne an kecho kali",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5092,7 +5092,7 @@
     "english": "I am working",
     "karbi": "Ne kam keklem",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5100,7 +5100,7 @@
     "english": "I am not working",
     "karbi": "Ne kam keklem kali",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5108,7 +5108,7 @@
     "english": "He is in the room",
     "karbi": "La hem arlosi do",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5116,7 +5116,7 @@
     "english": "I play football",
     "karbi": "Ne football pathu",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5124,7 +5124,7 @@
     "english": "These are big trees",
     "karbi": "Lahaike thengpi kethe",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5132,7 +5132,7 @@
     "english": "A man has two eyes",
     "karbi": "Monit amek hini do",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5140,7 +5140,7 @@
     "english": "The hill is high",
     "karbi": "Labangso anglong ingtuiving",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5148,7 +5148,7 @@
     "english": "He is tall",
     "karbi": "Alangli ajon dinglen",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5156,7 +5156,7 @@
     "english": "We come here",
     "karbi": "Netum dak vanglo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5164,7 +5164,7 @@
     "english": "You should eat two bananas",
     "karbi": "Nang lothe theni chonangji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5172,7 +5172,7 @@
     "english": "Will you eat food ?",
     "karbi": "Nang an choji ma?",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5180,7 +5180,7 @@
     "english": "Sika is beautiful, isn",
     "karbi": "Sika arje mesen, kali ma?",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5188,7 +5188,7 @@
     "english": "You came on the day before yesterday, didn",
     "karbi": "Nang patumidik vang di?",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5196,7 +5196,7 @@
     "english": "Oh my god ! what a big fish !",
     "karbi": "Ba ! ok kethe ta",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5204,7 +5204,7 @@
     "english": "Bravo ! we have won finally",
     "karbi": "Heija ! netum haichit lo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5212,7 +5212,7 @@
     "english": "Shit ! what a shame",
     "karbi": "Chi ! therakre ma?",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5220,7 +5220,7 @@
     "english": "Oh no ! how dreaded",
     "karbi": "Opeija ! ahir ketan",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5228,7 +5228,7 @@
     "english": "KCS long live",
     "karbi": "KCS achethe peding nang",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5236,7 +5236,7 @@
     "english": "Evil culture, damn down",
     "karbi": "Jutanglangno pevir nang",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5244,7 +5244,7 @@
     "english": "Go and come back",
     "karbi": "Damnon lapen vangnon",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5252,7 +5252,7 @@
     "english": "He sat down and ate",
     "karbi": "Alangli ingnilo lapen cholo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5260,7 +5260,7 @@
     "english": "Having come, he ate",
     "karbi": "La vangsi cholo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5268,7 +5268,7 @@
     "english": "Having eaten, you go with me",
     "karbi": "Nang chodet pen nelong nangduntha",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5276,7 +5276,7 @@
     "english": "Having come, help me",
     "karbi": "Ladak vangra nangcherapduntha",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5284,7 +5284,7 @@
     "english": "He should come but he didnot come",
     "karbi": "La vang nangji apotlo sita vangvedetlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5292,7 +5292,7 @@
     "english": "I know but I do not tell you",
     "karbi": "Ne chini sita nangphan nangthanthe",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5300,7 +5300,7 @@
     "english": "I will tell you but you should keep secrete",
     "karbi": "Ne nangthanji bonsita nang dip nangji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5308,7 +5308,7 @@
     "english": "If you help him he would have escaped",
     "karbi": "Nangle rapdun asonte la jokji apotlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5316,7 +5316,7 @@
     "english": "If he is there, the work will be finished",
     "karbi": "Alang dolote kam chunji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5324,7 +5324,7 @@
     "english": "You donot go until I come",
     "karbi": "Ne vangvetik nang damri",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5332,7 +5332,7 @@
     "english": "I have been waiting for you to come",
     "karbi": "Nang vangji pusi ne inghongbom lo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5340,7 +5340,7 @@
     "english": "I am getting ready for eating meal",
     "karbi": "Ne an kechoji aphan chisikbomlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5348,7 +5348,7 @@
     "english": "I think (I) will come",
     "karbi": "Ne vangji pusi mathalo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5356,7 +5356,7 @@
     "english": "I am ready to eat",
     "karbi": "Ne kechoji aphan chisiklo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5364,7 +5364,7 @@
     "english": "Go to school by having food",
     "karbi": "An cho-ra school dun non",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5372,7 +5372,7 @@
     "english": "One should go to school by having food",
     "karbi": "An cho-si school dun nangji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5380,7 +5380,7 @@
     "english": "I go to bed after he ate his meal",
     "karbi": "La an chodet aphisi nemek kejangdam",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5388,7 +5388,7 @@
     "english": "You should go after I came",
     "karbi": "Ne vangdet aphile nang damnon",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5396,7 +5396,7 @@
     "english": "I came soon after the rain",
     "karbi": "Ne arve hamdet pen vangjuilo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5404,7 +5404,7 @@
     "english": "going our home, have meal there",
     "karbi": "Netum ahem damra, an chodamnon",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5412,7 +5412,7 @@
     "english": "Ram is stronger than Sarthe",
     "karbi": "Sarthe pente Ram ajakong themu",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5420,7 +5420,7 @@
     "english": "A fox is cleverer than a tiger",
     "karbi": "Teke aphanta Sirung remu",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5428,7 +5428,7 @@
     "english": "Make Sarthe come immediately",
     "karbi": "Sarthe pevang seraktu",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5436,7 +5436,7 @@
     "english": "Avoid the bad habit",
     "karbi": "Kaheno a'ot pevir non",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5444,7 +5444,7 @@
     "english": "Children should be made study book",
     "karbi": "Osomar lo pacharli nangji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5452,7 +5452,7 @@
     "english": "Somebody comes here",
     "karbi": "Ladak komatne vang",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5460,7 +5460,7 @@
     "english": "Children fight among themselves",
     "karbi": "Osomar hijan kachebohong",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5468,7 +5468,7 @@
     "english": "You break this piece of wood",
     "karbi": "Nangli labangso akaibong ingloktha",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5476,7 +5476,7 @@
     "english": "The tiger was killed with a gun",
     "karbi": "Teke aphan hile pen apbop",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5484,7 +5484,7 @@
     "english": "He goes to Diphu by bus",
     "karbi": "Alangli bus pensi Diphu kedam",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5492,7 +5492,7 @@
     "english": "Sweeping of house has done by Sika",
     "karbi": "Sika pen ajoksi hem karkok petanglo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5500,7 +5500,7 @@
     "english": "I will come with him",
     "karbi": "Neli la pensi vangpo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5508,7 +5508,7 @@
     "english": "You go with me",
     "karbi": "Nang nelong nangdun non",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5516,7 +5516,7 @@
     "english": "Who will go with me?",
     "karbi": "Komatsi neli pen kedampo?",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5524,7 +5524,7 @@
     "english": "I should go along with him",
     "karbi": "Neli alangliri dun nangji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5532,7 +5532,7 @@
     "english": "One should help the poor",
     "karbi": "Kiduk aphan rap nangji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5540,7 +5540,7 @@
     "english": "You should go to tell Sam",
     "karbi": "Sam aphan thandam nangji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5548,7 +5548,7 @@
     "english": "All to be starting from you",
     "karbi": "Nangphan pen chenglok kadokave",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5556,7 +5556,7 @@
     "english": "All the people starting with the king",
     "karbi": "Richo aphan pen chenglok solangdo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5564,7 +5564,7 @@
     "english": "Give it to me",
     "karbi": "Nephan la nepitha",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5572,7 +5572,7 @@
     "english": "I have told you about the matter",
     "karbi": "Nangphan labangso alan nangthanlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5580,7 +5580,7 @@
     "english": "Give a flower to Kareng",
     "karbi": "Kareng aphan mir ipu pitha",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5588,7 +5588,7 @@
     "english": "Prepare food for him",
     "karbi": "Laphan an tun pitha",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5596,7 +5596,7 @@
     "english": "He will go to the field",
     "karbi": "Alangli hidi anatsi damji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5604,7 +5604,7 @@
     "english": "I set a trap for catching bird",
     "karbi": "Vo kenepji aphansi pham ketot",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5612,7 +5612,7 @@
     "english": "I prepare food for eating rice",
     "karbi": "An kechoji aphansi ne an kitun",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5620,7 +5620,7 @@
     "english": "Kareng did the work for Sika",
     "karbi": "Karengsi Sika aphan kam keklempi",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5628,7 +5628,7 @@
     "english": "in order to cook rice for them",
     "karbi": "Alanglitum aphan an kitunpiji aphan",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5636,7 +5636,7 @@
     "english": "Give me your pen",
     "karbi": "Nang kolon nepitha",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5644,7 +5644,7 @@
     "english": "There is a cat in my house",
     "karbi": "Nehem meng ejon do",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5652,7 +5652,7 @@
     "english": "This is Sarthe",
     "karbi": "Lake Sarthe akitap",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5660,7 +5660,7 @@
     "english": "Bring the shirt of Bentink",
     "karbi": "Bentink achoi vantha",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5668,7 +5668,7 @@
     "english": "There is a cat in our house",
     "karbi": "Netum ahem meng ejon do",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5676,7 +5676,7 @@
     "english": "A bird has two wings",
     "karbi": "Vo avengkong hini do",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5684,7 +5684,7 @@
     "english": "I have a gold ring",
     "karbi": "Nelong ser arnan ehong do",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5692,7 +5692,7 @@
     "english": "We have a gold ring",
     "karbi": "Netum along ser arnan ehong do",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5700,7 +5700,7 @@
     "english": "You must stay with me",
     "karbi": "Nang nelong dovek nangji",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5708,7 +5708,7 @@
     "english": "at your home",
     "karbi": "Ha nanglitum ahem along",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5716,7 +5716,7 @@
     "english": "It is at home",
     "karbi": "La ha hem si do",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5724,7 +5724,7 @@
     "english": "inside the hall",
     "karbi": "Hem thepo arlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5732,7 +5732,7 @@
     "english": "I bring venison from the hill",
     "karbi": "Ne inglong pen thijok a'ok van",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5740,7 +5740,7 @@
     "english": "It rains from the cloud",
     "karbi": "Inghun pensi arve kejang",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5748,7 +5748,7 @@
     "english": "I came back from the meeting",
     "karbi": "Ne mei along pen vangjui",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5756,7 +5756,7 @@
     "english": "The fowl escaped from the door",
     "karbi": "Vo inghap pen tetphlot",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5764,7 +5764,7 @@
     "english": "I go straight along the road",
     "karbi": "Ne tovar kengkengsi kedam",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5772,7 +5772,7 @@
     "english": "He came out from backdoor",
     "karbi": "La pang anat pensi kebar",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5780,7 +5780,7 @@
     "english": "I got stumbling all along the road",
     "karbi": "Ne tovar soding kachingkoipon",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5788,7 +5788,7 @@
     "english": "Sarthe gave me a book",
     "karbi": "Sarthe nephan lo epak nepi",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5796,7 +5796,7 @@
     "english": "lend me some money",
     "karbi": "Nephan tangka neperamtha",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5804,7 +5804,7 @@
     "english": "Sarthe is a learned person",
     "karbi": "Sarthe thekser amonit",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -5812,7 +5812,7 @@
     "english": "A tiger is strong animal",
     "karbi": "Teke ingtangrak api",
     "assamese": "",
-    "intent": "Karbi Lamtasam",
+    "intent": "Tier-1 Standard",
     "source": "verified_source_new"
   },
   {
@@ -6484,7 +6484,7 @@
     "english": "Rain falls from the cloud.",
     "karbi": "Inghun pensi arve kejang.",
     "assamese": "",
-    "intent": "Lamtasam p.88",
+    "intent": "Tier-1 Standard Grammar",
     "source": "verified_source_new"
   },
   {
@@ -6516,7 +6516,7 @@
     "english": "What is this?",
     "karbi": "La kopilo?",
     "assamese": "",
-    "intent": "Lamtasam pp.24,66,94,110 / Neighbor 1878",
+    "intent": "Tier-1 Standard Grammar",
     "source": "verified_source_new"
   },
   {
@@ -6524,7 +6524,7 @@
     "english": "How much money shall I give you?",
     "karbi": "Nang ko'an tangka nang pi-tu ma?",
     "assamese": "",
-    "intent": "Lamtasam pp.24,66,94,110 / Neighbor 1878",
+    "intent": "Tier-1 Standard Grammar",
     "source": "verified_source_new"
   },
   {
@@ -6532,7 +6532,7 @@
     "english": "which is your house?",
     "karbi": "Nanghem kolo? or Kolo nanghem?",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6540,7 +6540,7 @@
     "english": "I have told you about the matter to you",
     "karbi": "Nangliphan labanghso alam ne nangthan lo",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6548,7 +6548,7 @@
     "english": "(please) give a book to me",
     "karbi": "Neliphan kitap epak nepitha",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6556,7 +6556,7 @@
     "english": "I stay here",
     "karbi": "Neli dak do",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6564,7 +6564,7 @@
     "english": "I have eaten rice",
     "karbi": "Ne an cho et'lo",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6572,7 +6572,7 @@
     "english": "please come",
     "karbi": "Nangli vang iktha",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6580,7 +6580,7 @@
     "english": "One should love own brothers",
     "karbi": "Korte angbong chinghon nangji",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6588,7 +6588,7 @@
     "english": "One must obey one",
     "karbi": "Epei epo alam charju nangji",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6596,7 +6596,7 @@
     "english": "I alway have bath",
     "karbi": "Ne kaita lang chinglu",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6604,7 +6604,7 @@
     "english": "The morning I entered new house for the first time",
     "karbi": "Nehemkimi kilutcheng adap",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6612,7 +6612,7 @@
     "english": "He is eating his meal",
     "karbi": "Alang an kecho lo",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6620,7 +6620,7 @@
     "english": "I shall go, if you would come",
     "karbi": "Nang vangpote, ne damthupo",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6628,7 +6628,7 @@
     "english": "You please stay here for sometime",
     "karbi": "Nang malomso dak dotha dei",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6636,7 +6636,7 @@
     "english": "I am going",
     "karbi": "Ne kedamlo ho",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6644,7 +6644,7 @@
     "english": "Speech and action should be always the same",
     "karbi": "Alam pen akam kai amatta cheton nangji",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6652,7 +6652,7 @@
     "english": "I shall go tomorrow",
     "karbi": "Ne penapsi damji",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6660,7 +6660,7 @@
     "english": "I don",
     "karbi": "Neke thangta thekthe",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6668,7 +6668,7 @@
     "english": "He writes a book",
     "karbi": "Alangli lo ketok",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6676,7 +6676,7 @@
     "english": "Where do you live?",
     "karbi": "Nang konatsi kedo?",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -6684,7 +6684,7 @@
     "english": "I am here",
     "karbi": "Ne daksi do",
     "assamese": "",
-    "intent": "Karbi Lamtasam grammar",
+    "intent": "Tier-1 Standard grammar",
     "source": "verified_source_new"
   },
   {
@@ -9788,7 +9788,7 @@
     "english": "You were loved",
     "karbi": "Nangphan aning doklo",
     "assamese": "",
-    "intent": "Karbi Lamtasam Passive Paradigm",
+    "intent": "Tier-1 Standard Passive Paradigm",
     "source": "verified_source_new"
   },
   {
@@ -9796,7 +9796,7 @@
     "english": "You were being loved",
     "karbi": "Nangphan aning dokbomlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam Passive Paradigm",
+    "intent": "Tier-1 Standard Passive Paradigm",
     "source": "verified_source_new"
   },
   {
@@ -9804,7 +9804,7 @@
     "english": "I will be loved",
     "karbi": "Nephan aning dokji",
     "assamese": "",
-    "intent": "Karbi Lamtasam Passive Paradigm",
+    "intent": "Tier-1 Standard Passive Paradigm",
     "source": "verified_source_new"
   },
   {
@@ -9812,7 +9812,7 @@
     "english": "She is loved",
     "karbi": "Laphan aning dok",
     "assamese": "",
-    "intent": "Karbi Lamtasam Passive Paradigm",
+    "intent": "Tier-1 Standard Passive Paradigm",
     "source": "verified_source_new"
   },
   {
@@ -9820,7 +9820,7 @@
     "english": "She is being loved",
     "karbi": "Laphan aning dokbom",
     "assamese": "",
-    "intent": "Karbi Lamtasam Passive Paradigm",
+    "intent": "Tier-1 Standard Passive Paradigm",
     "source": "verified_source_new"
   },
   {
@@ -9828,7 +9828,7 @@
     "english": "She was loved",
     "karbi": "Laphan aning doklo",
     "assamese": "",
-    "intent": "Karbi Lamtasam Passive Paradigm",
+    "intent": "Tier-1 Standard Passive Paradigm",
     "source": "verified_source_new"
   },
   {
@@ -9836,7 +9836,7 @@
     "english": "She was being loved",
     "karbi": "Laphan aning dokbomlo",
     "assamese": "",
-    "intent": "Karbi Lamtasam Passive Paradigm",
+    "intent": "Tier-1 Standard Passive Paradigm",
     "source": "verified_source_new"
   },
   {
@@ -9844,7 +9844,7 @@
     "english": "She will be loved",
     "karbi": "Laphan aning dokji",
     "assamese": "",
-    "intent": "Karbi Lamtasam Passive Paradigm",
+    "intent": "Tier-1 Standard Passive Paradigm",
     "source": "verified_source_new"
   },
   {
@@ -9853,7 +9853,7 @@
     "karbi": "Netum lang junje.",
     "assamese": "",
     "intent": "Negative Statement",
-    "source": "verified_lamtasam_negation"
+    "source": "verified_tier1_negation"
   },
   {
     "id": "ver_1233",
@@ -9861,7 +9861,7 @@
     "karbi": "Netum football pathuthe.",
     "assamese": "",
     "intent": "Negative Statement",
-    "source": "verified_lamtasam_negation"
+    "source": "verified_tier1_negation"
   },
   {
     "id": "ver_1234",
@@ -9869,7 +9869,7 @@
     "karbi": "Netum an choche.",
     "assamese": "",
     "intent": "Negative Statement",
-    "source": "verified_lamtasam_negation"
+    "source": "verified_tier1_negation"
   },
   {
     "id": "ver_1235",
@@ -9877,7 +9877,7 @@
     "karbi": "Nang kam klemkle.",
     "assamese": "",
     "intent": "Negative Statement",
-    "source": "verified_lamtasam_negation"
+    "source": "verified_tier1_negation"
   },
   {
     "id": "ver_1236",
@@ -9885,7 +9885,7 @@
     "karbi": "Football pathuri.",
     "assamese": "",
     "intent": "Prohibitive Imperative",
-    "source": "verified_lamtasam_negation"
+    "source": "verified_tier1_negation"
   },
   {
     "id": "ver_1237",
@@ -9893,6 +9893,6 @@
     "karbi": "An chori.",
     "assamese": "",
     "intent": "Prohibitive Imperative",
-    "source": "verified_lamtasam_negation"
+    "source": "verified_tier1_negation"
   }
 ]
