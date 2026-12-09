@@ -27,6 +27,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.klie.runtime.KlieEngine
+import org.klie.runtime.Direction
+import org.klie.runtime.TranslationResult
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -46,12 +51,16 @@ data class ChatUiState(
     val sideLanguage: SideLanguage = SideLanguage.OFF,
     val indicTransUrl: String = "https://medhi79-klie-indictrans2.hf.space/translate",
     val sideOfflineOnly: Boolean = false,
-    val activeScenario: String = "Free Chat"
+    val activeScenario: String = "Free Chat",
+    val v7Enabled: Boolean = true,
+    val v7DirectionMode: V7DirectionMode = V7DirectionMode.AUTO
 )
 
 class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = application.getSharedPreferences("karbi_llbot_prefs", Context.MODE_PRIVATE)
     private val repo = KarbiRepository(application)
+    // Load the offline snapshot only on the first V7 request, away from the UI thread.
+    private val v7Engine by lazy { KlieEngine.fromAssets(application, keepPendingReviews = true) }
     private val detector = InputLanguageDetector(repo)
     private val offlineParser = EnglishAnalyzer(repo)
     private val hybridParser = HybridLlmFrameParser()
@@ -84,6 +93,10 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         ChatUiState(
             messages = loadSavedHistory(),
             languageMode = LanguageMode.AUTO,
+            v7Enabled = prefs.getBoolean("v7_enabled", true),
+            v7DirectionMode = runCatching {
+                V7DirectionMode.valueOf(prefs.getString("v7_direction", "AUTO") ?: "AUTO")
+            }.getOrDefault(V7DirectionMode.AUTO),
             isDarkMode = prefs.getBoolean("dark_mode", false),
             appTheme = runCatching { AppTheme.valueOf(prefs.getString("app_theme", AppTheme.KARBI_HILLS.name) ?: AppTheme.KARBI_HILLS.name) }.getOrDefault(AppTheme.KARBI_HILLS),
             hybridSmartEnglishEnabled = prefs.getBoolean("hybrid_enabled", false),
@@ -111,8 +124,8 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private fun welcomeMessage(): ChatMessage = ChatMessage(
         id = "welcome",
         isUser = false,
-        primaryText = "Kárdom! Neli Native Karbi LL-Bot (KLIE).",
-        secondaryText = "Loaded ${repo.tier1Lexicon.size} Tier-1 words, ${repo.verifiedSentences.size} verified sentences & ${repo.klieTemplates.size} KLIE templates. Type or tap the mic to translate."
+        primaryText = "Kárdom! Neli KLIE LL-BOT.",
+        secondaryText = "Loaded ${repo.tier1Lexicon.size} Tier-1 words, ${repo.verifiedSentences.size} verified sentences & ${repo.klieTemplates.size} KLIE templates. V7 translation is available in Engine settings. Type or tap the mic to translate."
     )
 
     private fun loadSavedHistory(): List<ChatMessage> {
@@ -146,7 +159,14 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                             detectedTag = if (o.isNull("detectedTag")) null else o.optString("detectedTag"),
                             trace = trace,
                             sideLangLabel = if (o.isNull("sideLangLabel")) null else o.optString("sideLangLabel"),
-                            sideTranslation = if (o.isNull("sideTranslation")) null else o.optString("sideTranslation")
+                            sideTranslation = if (o.isNull("sideTranslation")) null else o.optString("sideTranslation"),
+                            v7Pipeline = o.optString("v7Pipeline").takeIf { it.isNotBlank() },
+                            v7Status = o.optString("v7Status").takeIf { it.isNotBlank() },
+                            v7Input = o.optString("v7Input").takeIf { it.isNotBlank() },
+                            v7Direction = o.optString("v7Direction").takeIf { it.isNotBlank() },
+                            v7Disclaimer = o.optString("v7Disclaimer").takeIf { it.isNotBlank() },
+                            v7Explanation = o.optString("v7Explanation").takeIf { it.isNotBlank() },
+                            v7ReviewNote = o.optString("v7ReviewNote").takeIf { it.isNotBlank() }
                         )
                     )
                 }
@@ -166,6 +186,13 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 put("detectedTag", m.detectedTag)
                 put("sideLangLabel", m.sideLangLabel)
                 put("sideTranslation", m.sideTranslation)
+                put("v7Pipeline", m.v7Pipeline)
+                put("v7Status", m.v7Status)
+                put("v7Input", m.v7Input)
+                put("v7Direction", m.v7Direction)
+                put("v7Disclaimer", m.v7Disclaimer)
+                put("v7Explanation", m.v7Explanation)
+                put("v7ReviewNote", m.v7ReviewNote)
                 m.trace?.let { t ->
                     put("trace", JSONObject().apply {
                         put("winningModule", t.winningModule)
@@ -185,12 +212,23 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         val trimmed = input.trim()
         if (trimmed.isEmpty()) return
 
+        val requestedState = _uiState.value
         val lang = detector.detect(trimmed)
-        val userMsg = ChatMessage(UUID.randomUUID().toString(), true, trimmed, detectedTag = lang.name)
+        val direction = when (requestedState.v7DirectionMode) {
+            V7DirectionMode.EN_TO_KARBI -> Direction.ENGLISH_TO_KARBI
+            V7DirectionMode.KARBI_TO_EN -> Direction.KARBI_TO_ENGLISH
+            V7DirectionMode.AUTO -> if (lang == InputLanguage.KARBI) Direction.KARBI_TO_ENGLISH else Direction.ENGLISH_TO_KARBI
+        }
+        val userMsg = ChatMessage(UUID.randomUUID().toString(), true, trimmed, detectedTag = if (requestedState.v7Enabled) direction.key else lang.name)
         _uiState.update {
             val updated = it.messages + userMsg
             saveHistory(updated)
             it.copy(messages = updated)
+        }
+
+        if (requestedState.v7Enabled) {
+            sendV7Message(userMsg.id, trimmed, direction, requestedState)
+            return
         }
 
         viewModelScope.launch {
@@ -236,6 +274,113 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 it.copy(messages = updated)
             }
             if (_uiState.value.voiceEnabled) voice.speakEnglish(reply.karbiText)
+        }
+    }
+
+    fun setV7Engine(enabled: Boolean) {
+        prefs.edit().putBoolean("v7_enabled", enabled).apply()
+        _uiState.update { it.copy(v7Enabled = enabled) }
+    }
+
+    fun setV7Direction(mode: V7DirectionMode) {
+        prefs.edit().putString("v7_direction", mode.name).apply()
+        _uiState.update { it.copy(v7DirectionMode = mode) }
+    }
+
+    private fun v7Message(result: TranslationResult, id: String): ChatMessage = ChatMessage(
+        id = id,
+        isUser = false,
+        primaryText = result.displayText,
+        v7Pipeline = result.pipeline,
+        v7Status = result.status,
+        v7Input = result.input,
+        v7Direction = result.direction.key,
+        v7Disclaimer = result.disclaimer,
+        v7Explanation = result.explanation,
+        v7ReviewNote = result.message.takeIf { result.reviewRequired && it.isNotBlank() }
+    )
+
+    private fun v7Error(input: String, direction: Direction, pipeline: String) = TranslationResult(
+        requestId = UUID.randomUUID().toString(),
+        input = input,
+        direction = direction,
+        pipeline = pipeline,
+        status = "engine_error",
+        message = if (pipeline == "DEFAULT") "KLIE V7 translation engine is currently unavailable."
+            else "Last-option pipeline is currently unavailable."
+    )
+
+    private fun sendV7Message(userId: String, text: String, direction: Direction, settings: ChatUiState) {
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                try {
+                    if (settings.v7DirectionMode == V7DirectionMode.AUTO) v7Engine.translateAuto(text, direction)
+                    else v7Engine.translate(text, direction)
+                } catch (_: Exception) {
+                    v7Error(text, direction, "DEFAULT")
+                }
+            }
+            if (result.status == "insufficient_data") {
+                gapLogger.logGap(text, emptyList(), "V7 default insufficient data")
+            }
+            // Side-language functionality remains separate from the Karbi translation engine.
+            val activeSide = settings.sideLanguage
+            val sideOut = if (activeSide != SideLanguage.OFF && result.direction == Direction.ENGLISH_TO_KARBI) {
+                try {
+                    indicSidecar.translate(text, activeSide, settings.indicTransUrl, settings.sideOfflineOnly)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) { null }
+            } else null
+            if (_uiState.value.messages.none { it.id == userId }) return@launch
+            val bot = v7Message(result, UUID.randomUUID().toString()).copy(
+                sideLangLabel = if (sideOut != null) activeSide.label else null,
+                sideTranslation = sideOut
+            )
+            _uiState.update {
+                val updated = it.messages + bot
+                saveHistory(updated)
+                it.copy(messages = updated)
+            }
+            if (_uiState.value.voiceEnabled && result.translation != null) voice.speakEnglish(result.translation)
+        }
+    }
+
+    /** Called only when the user taps the button on an eligible failed V7 message. */
+    fun useV7LastOption(messageId: String) {
+        val original = _uiState.value.messages.firstOrNull { it.id == messageId } ?: return
+        if (!original.canUseV7LastOption) return
+        val input = original.v7Input ?: return
+        val direction = Direction.entries.firstOrNull { it.key == original.v7Direction } ?: return
+        _uiState.update { state ->
+            state.copy(messages = state.messages.map { if (it.id == messageId) it.copy(v7Running = true) else it })
+        }
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                try {
+                    val engine = v7Engine
+                    // Revalidate the original input; never retry a successful default result.
+                    // Synchronize the fresh request + manual attempt across concurrent chats.
+                    synchronized(engine) {
+                        val first = engine.translate(input, direction)
+                        if (first.canUseLastOption) engine.useLastOption(first.requestId) else first
+                    }
+                } catch (_: Exception) {
+                    v7Error(input, direction, "LAST_OPTION")
+                }
+            }
+            if (_uiState.value.messages.none { it.id == messageId }) return@launch
+            val updatedMessage = v7Message(result, messageId).copy(
+                sideLangLabel = original.sideLangLabel,
+                sideTranslation = original.sideTranslation
+            )
+            _uiState.update { state ->
+                val updated = state.messages.map { if (it.id == messageId) updatedMessage else it }
+                saveHistory(updated)
+                state.copy(messages = updated)
+            }
+            // Do not promote or learn from experimental results.
+            if (_uiState.value.voiceEnabled && result.translation != null) voice.speakEnglish(result.translation)
         }
     }
 

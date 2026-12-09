@@ -1,10 +1,16 @@
-# System Architecture — Native Karbi LL-Bot (KLIE)
+# System Architecture — KLIE LL-BOT
 
-This document describes the internal architecture, inference pipelines, and strict isolation boundaries of **Native Karbi LL-Bot (KLIE)**.
+This document describes the internal architecture, inference pipelines, and strict isolation boundaries of **KLIE LL-BOT**.
 
 ---
 
 ## 1. High-Level Pipeline
+
+The chat now defaults to the separate V7 offline snapshot, with explicit direction selection or auto detection.
+A default lookup either succeeds or returns the exact failure message. Only a user tap invokes the final experimental lookup.
+A successful draft carries a warning and evidence trace; failed attempts carry neither.
+Review drafts are stored locally and never enter the default lookup automatically.
+The existing original grammar engine is still selectable. The diagram below describes that original route.
 
 ```text
 User Input (Text / Mic)
@@ -13,7 +19,7 @@ User Input (Text / Mic)
 InputLanguageDetector ──► Detects ENGLISH / KARBI / MIXED
         │
         ├──────────────────────────────────────────────────────────┐
-        ▼ (Primary Path: Hills Karbi RBMT — Always Runs)         ▼ (Optional Isolated Sidecar)
+        ▼ (Primary Path: Hills Karbi RBMT — Original Mode)         ▼ (Optional Isolated Sidecar)
 EnglishAnalyzer / KarbiAnalyzer                            IndicSidecarClient
         │                                                          │
         ▼                                                          ├─► 1. offline_assamese.json (2,212+ entries)
@@ -34,7 +40,7 @@ Arbiter (4 Deterministic Modules)                                  └─► 5. 
 
 ## 2. Primary Karbi RBMT Engine (Fail-Closed)
 
-The Karbi translation path never uses a generative neural decoder for Karbi output, guaranteeing zero hallucinated words:
+The Karbi translation path never uses a generative neural decoder for Karbi output, but deterministic rules are not a guarantee of linguistic accuracy:
 
 1. **Clause Decomposition (`ChatViewModel.kt`)**: Splits compound English sentences on verified connectors (`and then` → `anke`, `therefore` → `lasi`, `but` → `bonta`, `although` → `sita`, `then` → `ansi`, `so` → `lasi`) and translates each clause independently.
 2. **Morphological & Frame Analysis (`EnglishAnalyzer.kt`)**: Extracts subject, object, recipient, location, postpositions, tense/aspect (`SIMPLE`, `COMPLETED_PAST`, `PRESENT_PERFECT`, `PAST_CONTINUOUS`, `PROGRESSIVE`, `FUTURE`), mood (`STATEMENT`, `YES_NO_QUESTION`, `WH_QUESTION`, `IMPERATIVE`), and polarity (`POSITIVE`, `NEGATIVE`) into a `MeaningFrame`.

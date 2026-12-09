@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "NativeKarbiLLBot"
+rootProject.name = "KLIE-LL-BOT"
 include(":app")

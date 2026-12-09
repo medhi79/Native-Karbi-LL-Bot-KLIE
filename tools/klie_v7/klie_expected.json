@@ -1,0 +1,436 @@
+{
+  "Water": [
+    "Lang",
+    "DEFAULT",
+    "workbook_lexical_match",
+    null,
+    false
+  ],
+  "Rice": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Home": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "School": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Market": [
+    "Hithi",
+    "DEFAULT",
+    "workbook_lexical_match",
+    null,
+    false
+  ],
+  "Father": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Mother": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Book": [
+    "Puthi",
+    "DEFAULT",
+    "workbook_lexical_match",
+    null,
+    false
+  ],
+  "Friend": [
+    "Jirpo",
+    "DEFAULT",
+    "workbook_lexical_match",
+    null,
+    false
+  ],
+  "Good morning": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "I am going to school.": [
+    "Ne school dam bom",
+    "DEFAULT",
+    "historical_or_local_review_recall",
+    null,
+    false
+  ],
+  "I am eating rice.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "I will drink tea.": [
+    "Ne cha-pat jun ji",
+    "LAST_OPTION",
+    "experimental_unverified",
+    "This translation was generated using the last-option pipeline. It has not been verified by a native Karbi speaker. Accuracy is not guaranteed.",
+    true
+  ],
+  "I went home yesterday.": [
+    "Ne patumi hem dam lo.",
+    "DEFAULT",
+    "historical_or_local_review_recall",
+    null,
+    false
+  ],
+  "He is drinking water.": [
+    "Alang lang jun bom",
+    "DEFAULT",
+    "historical_or_local_review_recall",
+    null,
+    false
+  ],
+  "They are working.": [
+    "Alangtum kam klembom.",
+    "DEFAULT",
+    "historical_or_local_review_recall",
+    null,
+    false
+  ],
+  "I will go to market tomorrow.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "She has eaten rice.": [
+    "Alang an cho'etlo",
+    "LAST_OPTION",
+    "experimental_unverified",
+    "This translation was generated using the last-option pipeline. It has not been verified by a native Karbi speaker. Accuracy is not guaranteed.",
+    true
+  ],
+  "We are going home.": [
+    "Netum hem dam bom",
+    "DEFAULT",
+    "historical_or_local_review_recall",
+    null,
+    false
+  ],
+  "I want to learn Karbi.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Where is the school?": [
+    "School konat si kedo?",
+    "DEFAULT",
+    "historical_or_local_review_recall",
+    null,
+    false
+  ],
+  "Where is the market?": [
+    "Hithi konat si kedo?",
+    "LAST_OPTION",
+    "experimental_unverified",
+    "This translation was generated using the last-option pipeline. It has not been verified by a native Karbi speaker. Accuracy is not guaranteed.",
+    true
+  ],
+  "Where do you live?": [
+    "Nang konatsi kedo?",
+    "LAST_OPTION",
+    "experimental_unverified",
+    "This translation was generated using the last-option pipeline. It has not been verified by a native Karbi speaker. Accuracy is not guaranteed.",
+    true
+  ],
+  "When did they come?": [
+    "Mantusi alangtum kevanglo?",
+    "LAST_OPTION",
+    "experimental_unverified",
+    "This translation was generated using the last-option pipeline. It has not been verified by a native Karbi speaker. Accuracy is not guaranteed.",
+    true
+  ],
+  "Are you eating rice?": [
+    "Nang an cho bom ma?",
+    "LAST_OPTION",
+    "experimental_unverified",
+    "This translation was generated using the last-option pipeline. It has not been verified by a native Karbi speaker. Accuracy is not guaranteed.",
+    true
+  ],
+  "Have you eaten rice?": [
+    "Nang an cho'etlo ma?",
+    "LAST_OPTION",
+    "experimental_unverified",
+    "This translation was generated using the last-option pipeline. It has not been verified by a native Karbi speaker. Accuracy is not guaranteed.",
+    true
+  ],
+  "What are you doing?": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "What is your name?": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Where are you going?": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "What are you eating with rice?": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Come to my home.": [
+    "Nehem vangnon",
+    "LAST_OPTION",
+    "experimental_unverified",
+    "This translation was generated using the last-option pipeline. It has not been verified by a native Karbi speaker. Accuracy is not guaranteed.",
+    true
+  ],
+  "Please come to my house.": [
+    "Nehem vang iktha",
+    "LAST_OPTION",
+    "experimental_unverified",
+    "This translation was generated using the last-option pipeline. It has not been verified by a native Karbi speaker. Accuracy is not guaranteed.",
+    true
+  ],
+  "Come here.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Please help me.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Please give me some water.": [
+    "Ne aphan lang pi tha",
+    "DEFAULT",
+    "historical_or_local_review_recall",
+    null,
+    false
+  ],
+  "Do not eat rice.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Do not go there.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Sit here.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Please wait for me.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Please open the door.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "I drank water and ate an apple.": [
+    "Ne lang junlo lapen apple cholo",
+    "LAST_OPTION",
+    "experimental_unverified",
+    "This translation was generated using the last-option pipeline. It has not been verified by a native Karbi speaker. Accuracy is not guaranteed.",
+    true
+  ],
+  "She ate rice and played football.": [
+    "Alang an cholo lapen football pathulo",
+    "LAST_OPTION",
+    "experimental_unverified",
+    "This translation was generated using the last-option pipeline. It has not been verified by a native Karbi speaker. Accuracy is not guaranteed.",
+    true
+  ],
+  "He sat down and ate.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Go and come back.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "I am eating rice and drinking water.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "I will go home and sleep.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "He came and sat down.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "I know but I do not tell you.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "She came but he did not come.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "I went to school and returned home.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "When I was going home, he was drinking water.": [
+    "Nehem kedam ahut alang lang junbomlo",
+    "LAST_OPTION",
+    "experimental_unverified",
+    "This translation was generated using the last-option pipeline. It has not been verified by a native Karbi speaker. Accuracy is not guaranteed.",
+    true
+  ],
+  "If he comes, I will go home tomorrow.": [
+    "Alangli vanglote ne penap hem dam ji",
+    "LAST_OPTION",
+    "experimental_unverified",
+    "This translation was generated using the last-option pipeline. It has not been verified by a native Karbi speaker. Accuracy is not guaranteed.",
+    true
+  ],
+  "I will go home tomorrow if he comes.": [
+    "Alangli vanglote ne penap hem dam ji",
+    "LAST_OPTION",
+    "experimental_unverified",
+    "This translation was generated using the last-option pipeline. It has not been verified by a native Karbi speaker. Accuracy is not guaranteed.",
+    true
+  ],
+  "I will explain everything when I return home.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "I shall go if he comes.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "When you eat, do not sing a song.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "I will help you if you need me.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "I am happy because you came.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Tell me when you arrive.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "I know where you live.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "I am fine.": [
+    "Not able to translate due to lack of data.",
+    "LAST_OPTION",
+    "insufficient_data",
+    null,
+    false
+  ],
+  "Where is the school": [
+    "School konat si kedo?",
+    "DEFAULT",
+    "historical_or_local_review_recall",
+    null,
+    false
+  ]
+}

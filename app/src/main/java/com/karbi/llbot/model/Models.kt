@@ -8,6 +8,9 @@ enum class Aspect { SIMPLE, COMPLETED_PAST, PRESENT_PERFECT, PAST_CONTINUOUS, PR
 enum class ModalType { NONE, CAN, MUST }
 enum class InputLanguage { ENGLISH, KARBI, MIXED, UNKNOWN }
 enum class LanguageMode { AUTO, KARBI_FIRST, ENGLISH_PROMPT }
+enum class V7DirectionMode(val label: String) {
+    AUTO("Auto"), EN_TO_KARBI("English → Karbi"), KARBI_TO_EN("Karbi → English")
+}
 
 enum class SideLanguage(val code: String, val shortName: String, val label: String) {
     OFF("", "Off", "Off (Karbi Only)"),
@@ -141,5 +144,17 @@ data class ChatMessage(
     val detectedTag: String? = null,
     val trace: ModuleTrace? = null,
     val sideLangLabel: String? = null,
-    val sideTranslation: String? = null
-)
+    val sideTranslation: String? = null,
+    val v7Pipeline: String? = null,
+    val v7Status: String? = null,
+    val v7Input: String? = null,
+    val v7Direction: String? = null,
+    val v7Disclaimer: String? = null,
+    val v7Explanation: String? = null,
+    val v7ReviewNote: String? = null,
+    val v7Running: Boolean = false
+) {
+    val canUseV7LastOption: Boolean
+        get() = v7Pipeline == "DEFAULT" && v7Status == "insufficient_data" &&
+            !v7Input.isNullOrBlank() && !v7Direction.isNullOrBlank() && !v7Running
+}

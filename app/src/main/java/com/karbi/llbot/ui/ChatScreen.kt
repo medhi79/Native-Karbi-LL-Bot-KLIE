@@ -1,7 +1,9 @@
 package com.karbi.llbot.ui
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.speech.RecognizerIntent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,21 +23,25 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.karbi.llbot.model.AppTheme
 import com.karbi.llbot.model.ChatMessage
 import com.karbi.llbot.model.SideLanguage
+import com.karbi.llbot.model.V7DirectionMode
 import com.karbi.llbot.modules.OnnxDownloadState
 import com.karbi.llbot.voice.VoiceDownloadState
 
@@ -47,6 +53,11 @@ fun ChatScreen(viewModel: ChatViewModel) {
     val paradeeState by viewModel.paradeeState.collectAsState()
     val indicTinyAsState by viewModel.indicTinyAsState.collectAsState()
     var inputText by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    var showFeedbackDialog by rememberSaveable { mutableStateOf(false) }
+    var feedbackDraft by rememberSaveable { mutableStateOf("") }
+    var feedbackError by rememberSaveable { mutableStateOf(false) }
+    var showEngineDialog by remember { mutableStateOf(false) }
     var showHybridDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
@@ -80,6 +91,64 @@ fun ChatScreen(viewModel: ChatViewModel) {
                 viewModel.sendMessage(spoken)
             }
         }
+    }
+
+    if (showFeedbackDialog) {
+        AlertDialog(
+            onDismissRequest = { showFeedbackDialog = false },
+            title = { Text("Feedback / Suggestion") },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("Suggest an improvement, report a bug or share a Karbi translation correction.")
+                    OutlinedTextField(
+                        value = feedbackDraft,
+                        onValueChange = { feedbackDraft = it; feedbackError = false },
+                        label = { Text("Your suggestion") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 4,
+                        maxLines = 8
+                    )
+                    Text("To: ${FeedbackEmail.RECIPIENT}", style = MaterialTheme.typography.bodySmall)
+                    Text("Subject: ${FeedbackEmail.SUBJECT}", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        "Your email app will open with your suggestion. Review it and tap Send there. No chat history is included.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    if (feedbackError) {
+                        Text(
+                            "No email app could be opened. Your suggestion is still here; configure an email app or copy your text and send it manually.",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = feedbackDraft.isNotBlank(),
+                    onClick = {
+                        val draft = feedbackDraft.trim()
+                        val email = Intent(Intent.ACTION_SENDTO, Uri.parse(FeedbackEmail.mailto(draft)))
+                        try {
+                            context.startActivity(email)
+                            feedbackError = false
+                            showFeedbackDialog = false
+                            // Keep the draft: opening a mail app does not confirm delivery.
+                        } catch (_: ActivityNotFoundException) {
+                            feedbackError = true
+                        } catch (_: SecurityException) {
+                            feedbackError = true
+                        }
+                    }
+                ) { Text("Send feedback") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showFeedbackDialog = false }) { Text("Cancel") }
+            }
+        )
     }
 
     if (showRemoveIndicTinyAsDialog) {
@@ -441,6 +510,34 @@ fun ChatScreen(viewModel: ChatViewModel) {
         )
     }
 
+    if (showEngineDialog) {
+        AlertDialog(
+            onDismissRequest = { showEngineDialog = false },
+            title = { Text("Translation engine") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = state.v7Enabled, onClick = { viewModel.setV7Engine(true) },
+                        label = { Text("KLIE V7 • Manual Last-Option") })
+                    FilterChip(selected = !state.v7Enabled, onClick = { viewModel.setV7Engine(false) },
+                        label = { Text("Original grammar / hybrid engine") })
+                    if (state.v7Enabled) {
+                        Text("Translation direction", style = MaterialTheme.typography.labelMedium)
+                        V7DirectionMode.entries.forEach { mode ->
+                            FilterChip(selected = state.v7DirectionMode == mode,
+                                onClick = { viewModel.setV7Direction(mode) }, label = { Text(mode.label) })
+                        }
+                        Text("V7 uses an offline snapshot. Only experimental last-option results display the warning and evidence. Drafts are saved privately for review, never automatically approved.",
+                            style = MaterialTheme.typography.bodySmall)
+                    } else {
+                        Text("Original engine retains its grammar and optional Smart English processing. Beta: generated replies, companion Indic translations and speech may contain errors.",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showEngineDialog = false }) { Text("Done") } }
+        )
+    }
+
     if (showHybridDialog) {
         AlertDialog(
             onDismissRequest = { showHybridDialog = false },
@@ -488,15 +585,15 @@ fun ChatScreen(viewModel: ChatViewModel) {
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "KILE",
+                            "KLIE LL-BOT",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1
                         )
-                        val modeLabel = if (state.hybridSmartEnglishEnabled) "Hybrid" else "Offline"
+                        val modeLabel = if (state.v7Enabled) "V7" else if (state.hybridSmartEnglishEnabled) "Hybrid" else "Offline"
                         val sideTag = if (state.sideLanguage != SideLanguage.OFF) " • +${state.sideLanguage.shortName}" else ""
                         Text(
-                            "$modeLabel • ${state.languageMode.name}$sideTag",
+                            "$modeLabel • ${if (state.v7Enabled) state.v7DirectionMode.label else state.languageMode.name}$sideTag",
                             style = MaterialTheme.typography.labelSmall,
                             maxLines = 1
                         )
@@ -569,7 +666,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
                 contentPadding = PaddingValues(vertical = 8.dp)
             ) {
                 items(state.messages, key = { it.id }) { msg ->
-                    MessageBubble(msg = msg, onSpeak = { viewModel.speakText(it) }, onSpeakIndic = { txt, lbl -> viewModel.speakIndicText(txt, lbl) })
+                    MessageBubble(msg = msg, onSpeak = { viewModel.speakText(it) }, onSpeakIndic = { txt, lbl -> viewModel.speakIndicText(txt, lbl) }, onLastOption = { viewModel.useV7LastOption(msg.id) })
                 }
             }
             HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
@@ -577,6 +674,37 @@ fun ChatScreen(viewModel: ChatViewModel) {
             // Matching Footer Surface (same clean white/dark color as header)
             Surface(color = barColor, tonalElevation = 0.dp) {
                 Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        LazyRow(
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            item {
+                                AssistChip(onClick = { showEngineDialog = true },
+                                    label = { Text(if (state.v7Enabled) "Engine: KLIE V7" else "Engine: Original") })
+                            }
+                            if (state.v7Enabled) {
+                                item {
+                                    AssistChip(onClick = {
+                                        val modes = V7DirectionMode.entries
+                                        viewModel.setV7Direction(modes[(state.v7DirectionMode.ordinal + 1) % modes.size])
+                                    }, label = { Text(state.v7DirectionMode.label) })
+                                }
+                            }
+                        }
+                        TextButton(onClick = {
+                            feedbackError = false
+                            showFeedbackDialog = true
+                        }) {
+                            Icon(Icons.Default.Feedback, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Suggestion")
+                        }
+                    }
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -635,7 +763,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
 }
 
 @Composable
-private fun MessageBubble(msg: ChatMessage, onSpeak: (String) -> Unit, onSpeakIndic: (String, String?) -> Unit) {
+private fun MessageBubble(msg: ChatMessage, onSpeak: (String) -> Unit, onSpeakIndic: (String, String?) -> Unit, onLastOption: () -> Unit) {
     var showTrace by remember { mutableStateOf(false) }
 
     Row(
@@ -659,7 +787,7 @@ private fun MessageBubble(msg: ChatMessage, onSpeak: (String) -> Unit, onSpeakIn
                         fontWeight = if (!msg.isUser) FontWeight.SemiBold else FontWeight.Normal,
                         modifier = Modifier.weight(1f)
                     )
-                    IconButton(
+                    if (msg.v7Status != "insufficient_data" && msg.v7Status != "engine_error") IconButton(
                         onClick = { onSpeak(msg.primaryText) },
                         modifier = Modifier.size(32.dp)
                     ) {
@@ -721,13 +849,34 @@ private fun MessageBubble(msg: ChatMessage, onSpeak: (String) -> Unit, onSpeakIn
                         )
                     }
                 }
-                if (!msg.isUser) {
+                if (msg.v7Pipeline != null) {
                     Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "Beta (can make mistakes): Still learning Karbi language from checked references; companion Indic translations & TTS are AI-generated.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
-                    )
+                    val label = if (msg.v7Direction == "karbi-en") "Karbi → English" else "English → Karbi"
+                    Text("V7 • $label", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (msg.canUseV7LastOption || msg.v7Running) {
+                    OutlinedButton(onClick = onLastOption, enabled = msg.canUseV7LastOption) {
+                        Text(if (msg.v7Running) "Translating…" else "Use Last-Option Pipeline")
+                    }
+                }
+                if (msg.v7Pipeline == "LAST_OPTION" && msg.v7Status == "experimental_unverified") {
+                    msg.v7Disclaimer?.let {
+                        Spacer(Modifier.height(4.dp))
+                        Text(it, style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error)
+                    }
+                    msg.v7ReviewNote?.let { Text(it, style = MaterialTheme.typography.labelSmall) }
+                    msg.v7Explanation?.let { details ->
+                        TextButton(onClick = { showTrace = !showTrace }, contentPadding = PaddingValues(0.dp)) {
+                            Text(if (showTrace) "Hide explanation" else "How this was translated")
+                        }
+                        if (showTrace) {
+                            androidx.compose.foundation.text.selection.SelectionContainer {
+                                Text(details, style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
                 }
             }
         }

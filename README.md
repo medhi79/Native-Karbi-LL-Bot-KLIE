@@ -1,21 +1,31 @@
-# Native Karbi LL-Bot (KLIE)
+# KLIE LL-BOT
 
-A modular, **zero-hallucination** Android translation and language-learning assistant for **Modern Hills Karbi** (`mjw`), paired with an isolated **IndicTrans2 200M** companion sidecar for **9 Indian languages** and optional post-install **on-device neural TTS** (`Paradee-8M v1.3` and `Indic Tiny TTS`).
+A modular, offline-first Android translation and language-learning assistant for **Modern Hills Karbi** (`mjw`), paired with an isolated **IndicTrans2 200M** companion sidecar for **9 Indian languages** and optional post-install **on-device neural TTS** (`Paradee-8M v1.3` and `Indic Tiny TTS`).
 
 ---
 
-## Core Guarantees
+## Translation engines
 
-1. **Zero-Hallucination Hills Karbi (Fail-Closed RBMT)**
-   - Every Hills Karbi output is constructed deterministically from **Tier-1 verified lexicon entries**, **verified sentence pairs**, **induced morphological templates**, and **approved SOV grammar rules**.
-   - If an input contains out-of-vocabulary concepts that cannot be safely composed, the engine **fails closed** with `"Not able to translate due to lack of data"` and logs the missing lexical gap locally.
-   - **No raw third-party textbooks, PDFs, or spreadsheets** are bundled in this repository or the APK—only structured, distilled grammar tables and verified Tier-1 JSON assets.
+**KLIE V7** is the default mode in the existing chat (Engine chip). Select the original engine to keep its previous grammar, templates, optional Smart English parser, and tutoring behavior.
 
-2. **Strict IndicTrans2 Sidecar Isolation**
-   - **English → Hills Karbi** is always the default primary output.
+- V7 tries only its source-backed default lookup first. If unavailable: `Not able to translate due to lack of data.`
+- The **Use Last-Option Pipeline** button appears only after that failure. A successful manual retry displays an experimental, native-speaker-unverified draft, the disclaimer and its actual evidence trace. A failed retry retains the same failure message, without a disclaimer.
+- English → Karbi and Karbi → English default lookup are available; experimental generation is English → Karbi only.
+- The V7 asset is a finite snapshot of the final Python engine, not a complete language model. Historical and workbook records must not be assumed to be teacher verified. Generated drafts require independent review.
+- All existing original-engine source data remains unchanged. Its generated results should also be treated cautiously; deterministic generation does not guarantee linguistic accuracy.
+- See [KLIE_V7_INTEGRATION.md](KLIE_V7_INTEGRATION.md) for test details, coverage and update instructions.
+
+## Feedback / suggestions
+
+Tap **Suggestion** next to the engine controls, enter a suggestion, and select **Send feedback**. The default email app opens with the recipient `klie.app.feedback@zohomail.com`, subject `klie ll-bot`, and the suggestion prefilled. The user reviews and sends it in their email app. No chat history, API keys, or device information are attached; no credentials or feedback server are needed. If no email app can open, the draft is retained and an error is shown.
+
+## Other features
+
+1. **Strict IndicTrans2 Sidecar Isolation**
+   - The primary translation follows the selected Karbi direction.
    - Users may optionally enable **one** companion Indic language at a time (`asm_Beng`, `brx_Deva`, `hin_Deva`, `ben_Beng`, `mni_Mtei`, `npi_Deva`, `san_Deva`, `mar_Deva`, `tam_Taml`) without ever altering or polluting the Karbi output.
 
-3. **Lightweight APK + Optional Post-Install Neural Models**
+2. **Lightweight APK + Optional Post-Install Neural Models**
    - The base APK stays compact by downloading large neural models **on demand** into private app storage (`filesDir`), with progress bars and confirmation warnings before removal:
      - **IndicTrans2 En–Indic 200M INT8 ONNX (`218.7 MB`)**: Offline neural translation for all 9 companion Indic languages.
      - **Paradee-8M v1.3 (`8.5 MB`)**: Ultra-fast offline neural TTS (distilled from Kokoro-82M) for Karbi/English/Hindi phonetics with native **Female (`hf_alpha`)** and **Male (`hm_omega`)** voices.
@@ -25,7 +35,7 @@ A modular, **zero-hallucination** Android translation and language-learning assi
 
 ## Key Features
 
-- **Offline-First Karbi RBMT Engine**: Multi-clause splitting (`and then`, `therefore`, `but`, `although`, `then`, `so`), English morphology analyzer (`EnglishAnalyzer.kt`), deterministic `Arbiter`, and expandable **"How It Built This"** module trace on every reply.
+- **Original offline Karbi RBMT Engine** (select Original in Engine settings): Multi-clause splitting (`and then`, `therefore`, `but`, `although`, `then`, `so`), English morphology analyzer (`EnglishAnalyzer.kt`), deterministic `Arbiter`, and expandable **"How It Built This"** module trace on every reply.
 - **9 Companion Indic Languages**: Assamese (`asm_Beng`), Bodo (`brx_Deva`), Hindi (`hin_Deva`), Bengali (`ben_Beng`), Manipuri (`mni_Mtei`), Nepali (`npi_Deva`), Sanskrit (`san_Deva`), Marathi (`mar_Deva`), and Tamil (`tam_Taml`).
 - **4-Tier Sidecar Resolution**: Instant offline Assamese dictionary (`2,212+` entries) → offline starter packs → persistent learned cache (`indic_learned_cache.json`) → on-device INT8 ONNX (`OnnxIndicEngine.kt`) → optional Colab/HTTP endpoint.
 - **Voice & Accessibility Controls**:
@@ -39,7 +49,7 @@ A modular, **zero-hallucination** Android translation and language-learning assi
 ## Repository Structure
 
 ```text
-Native-Karbi-LL-Bot-KLIE/
+KLIE-LL-BOT/
 ├── .github/workflows/           # Automated Android APK CI/CD build
 ├── app/
 │   ├── build.gradle.kts         # Jetpack Compose + ONNX Runtime Android 1.32.0
@@ -66,9 +76,9 @@ Native-Karbi-LL-Bot-KLIE/
 1. **GitHub Actions (Recommended)**: Push to `main`; the included workflow builds and attaches the release/debug APK automatically.
 2. **Local / Android Studio**:
    ```bash
-   ./gradlew assembleDebug
+   gradle assembleDebug
    ```
-   Requires **JDK 17**, **Android SDK 35**, and `minSdk 26`.
+   Requires **Gradle 8.7**, **JDK 17**, **Android SDK 35**, and `minSdk 26`.
 
 ---
 
